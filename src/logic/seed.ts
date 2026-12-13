@@ -2,6 +2,7 @@
 // Every person, email and phone number here is made up.
 import type { Candidate, College, Drive, Member, Role, Requisition, RuleConfig, Slot, Star, State, Stage, Integration, Scorecard, HistoryEvent, TestResult } from './types'
 import { addDays, addHours } from './time'
+import { makePool } from './pool'
 
 export const NOW = '2026-12-11T17:30:00+05:30'
 const D = (day: number, hh = 10, mm = 0) => `2026-12-${String(day).padStart(2, '0')}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00+05:30`
@@ -242,7 +243,7 @@ const integrations: Integration[] = [
 
 export function seedState(): State {
   return {
-    version: 3,
+    version: 4,
     now: NOW,
     company: { name: 'R Systems International', industry: 'Enterprise Cloud & AI Engineering', hq: 'Noida', state: 'Uttar Pradesh', website: 'https://www.rsystems.com', hrms: 'Workday', banner: 'Executive Navy' },
     me: 'm-abhishek',
@@ -269,5 +270,8 @@ export function seedState(): State {
     ],
     settings: { blindMode: false, offerTemplate: { joiningBonus: 50000, variablePct: 10, expiryDays: 7, joiningDate: '2027-01-04T09:30:00+05:30' } },
     seq: 1000,
+    activeRoleId: 'role-sde1',
+    pool: makePool(2026, colleges),
+    shortlists: [],
   }
 }

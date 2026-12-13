@@ -560,3 +560,38 @@ export const ACTION_LABEL: Record<string, string> = {
   promote: 'Promote to offer ready', send_offer: 'Approve & send offer', esign: 'Simulate student e-sign', decline: 'Mark declined',
   tpo_lock: 'Simulate TPO lock', renege: 'Report renege', push_hrms: 'Push to HRMS', mark_joined: 'Confirm Day 1', rate: 'Add quality rating', reject: 'Reject',
 }
+
+// ---------- 3.0: job picker, bulk shortlist, talent pool ----------
+export function setActiveRole(s: State, roleId: string | 'all'): State {
+  return { ...s, activeRoleId: roleId }
+}
+
+export function bulkShortlist(s: State, ids: string[], by: string): { s: State; done: string[]; skipped: string[] } {
+  let d = s
+  const done: string[] = [], skipped: string[] = []
+  for (const id of ids) {
+    const c = d.candidates.find(x => x.id === id)
+    if (c && passesRule1(d, c)) { d = shortlist(d, id, by); done.push(id) } else skipped.push(id)
+  }
+  if (done.length) { d = clone(d); log(d, 'Bulk shortlist', `${done.length} shortlisted${skipped.length ? `, ${skipped.length} skipped (below the bar)` : ''}`) }
+  return { s: d, done, skipped }
+}
+
+export function inviteFromPool(s: State, poolIds: string[], roleId: string): State {
+  let d = clone(s)
+  const picked = (d.pool ?? []).filter(p => poolIds.includes(p.id))
+  for (const p of picked) if (!p.invitedForRoleIds.includes(roleId)) p.invitedForRoleIds.push(roleId)
+  const colleges = [...new Set(picked.map(p => p.collegeId))]
+  const needDrive = colleges.filter(cid => !d.drives.some(x => x.roleId === roleId && x.collegeId === cid && x.status !== 'declined' && x.status !== 'closed'))
+  if (needDrive.length) d = inviteColleges(d, roleId, needDrive)
+  const role = byId(d.roles, roleId)!
+  log(d, 'Talent Pool invite', `Invited ${picked.length} pool student${picked.length === 1 ? '' : 's'} to apply for ${role.title}`)
+  notify(d, 'student', `${picked.length} student${picked.length === 1 ? '' : 's'} invited to apply for ${role.title}`, 'pool')
+  return d
+}
+
+export function saveShortlist(s: State, roleId: string, name: string, ids: string[]): State {
+  const d = clone(s)
+  d.shortlists = [...(d.shortlists ?? []), { id: nextId(d, 'sl'), roleId, name, ids: [...ids] }]
+  return d
+}

@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { State } from './logic/types'
 import { seedState } from './logic/seed'
 
-const KEY = 'campusos-recruiter-2.0'
-const VERSION = 3
+const KEY = 'campusos-recruiter-3.0'
+const VERSION = 4
 
 function load(): State {
   try {
