@@ -199,6 +199,15 @@ export interface SavedView { id: string; name: string; filters: Record<string, s
 
 export interface PastSeason { batch: number; hires: number; offers: number; joined: number; avgCtc: number; costPerHire: number; daysToHire: number }
 
+export interface PoolStudent {
+  id: string; name: string; roll: string; branch: string; batch: number; collegeId: string
+  cgpa: number; backlogs: number; aes: number; skills: string[]; email: string; phone: string
+  test?: { score: number }
+  invitedForRoleIds: string[]
+}
+
+export interface Shortlist { id: string; roleId: string; name: string; ids: string[] }
+
 export interface State {
   version: number
   now: string
@@ -219,4 +228,7 @@ export interface State {
   pastSeasons: PastSeason[]
   settings: { blindMode: boolean; offerTemplate: { joiningBonus: number; variablePct: number; expiryDays: number; joiningDate: string } }
   seq: number
+  activeRoleId: string | 'all'
+  pool: PoolStudent[]
+  shortlists: Shortlist[]
 }
