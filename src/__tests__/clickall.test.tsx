@@ -11,12 +11,12 @@ import { App } from '../App'
 ;(window as any).speechSynthesis = { speak() {}, cancel() {} }
 ;(window as any).SpeechSynthesisUtterance = function () {}
 
-const ROUTES = ['dashboard', 'funnel', 'plan', 'roles', 'role-role-sde1', 'discovery', 'drives', 'drive-drv-mnnit-sde1', 'drive-drv-bit-ai', 'workbench-drv-mnnit-sde1', 'assessments', 'interviews', 'offers', 'prejoin', 'analytics', 'history', 'automations', 'integrations', 'team', 'org']
+const ROUTES = ['dashboard', 'drives', 'college-c-mnnit', 'college-c-kiet', 'drive-drv-mnnit-sde1', 'drive-drv-bit-ai', 'pool', 'batches', 'roles', 'role-role-sde1', 'ats', 'users', 'org', 'my']
 
 describe('click every button once per page without crashing', () => {
   for (const r of ROUTES) {
     it(r, async () => {
-      try { localStorage.clear() } catch { /* */ }
+      try { localStorage.clear(); localStorage.setItem('campusos-tour-seen', '1') } catch { /* */ }
       window.location.hash = r
       const el = document.createElement('div'); document.body.appendChild(el)
       const errs: string[] = []

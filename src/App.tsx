@@ -1,45 +1,36 @@
 import { Layout } from './components/Layout'
-import { useRoute } from './store'
+import { useRoute, useStore } from './store'
+import { me } from './logic/engine'
 import { Dashboard } from './pages/Dashboard'
-import { Funnel } from './pages/Funnel'
-import { Plan } from './pages/Plan'
+import { CampusDrives } from './pages/CampusDrives'
+import { CollegePage } from './pages/CollegePage'
+import { DriveDetails } from './pages/DriveDetails'
+import { TalentPool } from './pages/TalentPool'
+import { Batches } from './pages/Batches'
 import { Roles, RoleDetail } from './pages/Roles'
-import { Discovery } from './pages/Discovery'
-import { Drives, DriveDetail } from './pages/Drives'
-import { Workbench } from './pages/Workbench'
-import { Assessments } from './pages/Assessments'
-import { Interviews } from './pages/Interviews'
-import { Offers } from './pages/Offers'
-import { PreJoin } from './pages/PreJoin'
-import { Analytics } from './pages/Analytics'
-import { History } from './pages/History'
-import { Automations } from './pages/Automations'
-import { Integrations } from './pages/Integrations'
-import { Team } from './pages/Team'
+import { Ats } from './pages/Ats'
+import { Users } from './pages/Users'
 import { Org } from './pages/Org'
+import { MyInterviews } from './pages/MyInterviews'
 
 export function App() {
-  const [page, arg] = useRoute()
+  const [route, arg] = useRoute()
+  const { s } = useStore()
+  // A panelist only ever sees My interviews, even if they type an HR address.
+  const page = me(s).role === 'panelist' ? 'my' : route
   const view = (() => {
     switch (page) {
-      case 'funnel': return <Funnel />
-      case 'plan': return <Plan />
+      case 'drives': return <CampusDrives />
+      case 'college': return <CollegePage id={arg!} />
+      case 'drive': return <DriveDetails id={arg!} />
+      case 'pool': return <TalentPool />
+      case 'batches': return <Batches />
       case 'roles': return <Roles />
       case 'role': return <RoleDetail id={arg!} />
-      case 'discovery': return <Discovery />
-      case 'drives': return <Drives />
-      case 'drive': return <DriveDetail id={arg!} />
-      case 'workbench': return <Workbench driveId={arg} />
-      case 'assessments': return <Assessments />
-      case 'interviews': return <Interviews />
-      case 'offers': return <Offers />
-      case 'prejoin': return <PreJoin />
-      case 'analytics': return <Analytics />
-      case 'history': return <History />
-      case 'automations': return <Automations />
-      case 'integrations': return <Integrations />
-      case 'team': return <Team />
+      case 'ats': return <Ats />
+      case 'users': return <Users />
       case 'org': return <Org />
+      case 'my': return <MyInterviews />
       default: return <Dashboard />
     }
   })()
