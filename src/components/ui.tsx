@@ -30,7 +30,7 @@ export function IconChip({ icon: I, tone = 'blue', size = 'md' }: { icon: React.
 }
 
 export function Card({ children, className, pad = true }: { children: ReactNode; className?: string; pad?: boolean }) {
-  return <div className={cx('rounded-xl border border-slate-200 bg-white shadow-sm', pad && 'p-5', className)}>{children}</div>
+  return <div className={cx('rounded-2xl border border-slate-200 bg-white', pad && 'p-5', className)}>{children}</div>
 }
 export function CardHead({ title, sub, right, icon, tone }: { title: ReactNode; sub?: ReactNode; right?: ReactNode; icon?: React.ComponentType<{ className?: string }>; tone?: string }) {
   return (
@@ -72,7 +72,7 @@ export function Kpi({ label, value, sub, icon, tone = 'blue', onClick }: { label
         <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">{value}</p>
         {sub && <p className="mt-1 text-xs text-slate-500">{sub}</p>}
       </div>
-      <IconChip icon={icon} tone={tone} />
+      <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-full', CHIP[tone] ?? CHIP.blue)}>{(() => { const I = icon; return <I className="h-4 w-4" /> })()}</span>
     </Card>
   )
 }
@@ -187,3 +187,14 @@ export function Stars({ value, onChange }: { value: number; onChange?: (v: numbe
 
 export const lpa = (n: number) => `₹${n.toFixed(n % 1 ? 1 : 0)} LPA`
 export const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
+
+/** Marks an idea that is new in 3.0 and says where it came from (Superset, LinkedIn, HirePro...). */
+export function SourceTag({ src, className }: { src: string; className?: string }) {
+  return <span title={`New in 3.0. Idea from ${src}`} className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-200', className)}>New · {src}</span>
+}
+
+/** Staging-style dot chip next to a page title, e.g. "• 7 drives" or "• Verified Partner". */
+export function DotChip({ children, tone = 'blue' }: { children: ReactNode; tone?: 'blue' | 'green' | 'amber' | 'violet' }) {
+  const t = { blue: 'bg-blue-50 text-blue-700 before:bg-blue-500', green: 'bg-emerald-50 text-emerald-700 before:bg-emerald-500', amber: 'bg-amber-50 text-amber-700 before:bg-amber-500', violet: 'bg-violet-50 text-violet-700 before:bg-violet-500' }[tone]
+  return <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold before:h-1.5 before:w-1.5 before:rounded-full before:content-['']", t)}>{children}</span>
+}
