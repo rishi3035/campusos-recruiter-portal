@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Building2, Eye, Image as ImageIcon, MapPin, Palette, Plus, RotateCcw, Save, Smartphone, Sparkles, X } from 'lucide-react'
 import { useStore } from '../store'
+import * as E from '../logic/engine'
 import { activeRole, openRoles } from '../logic/match'
 import type { State } from '../logic/types'
 import { Button, Card, CardHead, DotChip, Field, Modal, SourceTag, cx, inputCls, lpa } from '../components/ui'
@@ -46,7 +47,7 @@ export function Org() {
   const dirty = JSON.stringify(saved) !== JSON.stringify(co)
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setCo(x => ({ ...x, [k]: v }))
   const nameOk = co.name.trim().length > 0
-  const save = () => update(x => ({ ...x, company: { ...co, name: co.name.trim() } as Company }), 'Organization and branding saved. TPOs and students now see this version.')
+  const save = () => update(x => E.saveBrand(x, { ...x.company, ...co } as Company), 'Organization and branding saved. TPOs and students now see this version.')
 
   const pickLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]

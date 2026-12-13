@@ -245,7 +245,7 @@ export function seedState(): State {
   return {
     version: 4,
     now: NOW,
-    company: { name: 'R Systems International', industry: 'Enterprise Cloud & AI Engineering', hq: 'Noida', state: 'Uttar Pradesh', website: 'https://www.rsystems.com', hrms: 'Workday', banner: 'Executive Navy' },
+    company: { name: 'R Systems International', industry: 'Enterprise Cloud & AI Engineering', hq: 'Noida', state: 'Uttar Pradesh', website: 'https://www.rsystems.com', hrms: 'Workday', banner: 'Executive Navy', brandSavedAt: '2026-11-20T10:30:00+05:30' },
     me: 'm-abhishek',
     members, colleges, roles, requisitions, drives, candidates, slots, rules, integrations,
     log: [

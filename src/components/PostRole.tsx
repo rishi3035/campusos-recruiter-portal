@@ -1,9 +1,9 @@
 // 5.2 Post New Role: a 3-step pop-up (role and package → who can apply → which colleges).
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, CheckSquare, Copy, Send, Square, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Save, CheckSquare, Copy, Send, Square, ShieldCheck } from 'lucide-react'
 import { useStore } from '../store'
 import * as E from '../logic/engine'
-import type { Requisition, Role, State } from '../logic/types'
+import type { Requisition, Role, RoleDraftSaved, State } from '../logic/types'
 import { Button, Field, Modal, Pill, SourceTag, cx, inputCls } from './ui'
 
 export const BRANCH_LIST = ['CSE', 'IT', 'ECE', 'AI-ML', 'ME']
@@ -72,15 +72,15 @@ function checkStep(step: number, d: RoleDraft): string {
 
 const STEPS = ['Role and package', 'Who can apply', 'Which colleges']
 
-export function PostRole({ open, onClose, req }: { open: boolean; onClose: () => void; req?: Requisition }) {
+export function PostRole({ open, onClose, req, draft }: { open: boolean; onClose: () => void; req?: Requisition; draft?: RoleDraftSaved }) {
   if (!open) return null
-  return <PostRoleInner onClose={onClose} req={req} />
+  return <PostRoleInner onClose={onClose} req={req} draft={draft} />
 }
 
-function PostRoleInner({ onClose, req }: { onClose: () => void; req?: Requisition }) {
+function PostRoleInner({ onClose, req, draft }: { onClose: () => void; req?: Requisition; draft?: RoleDraftSaved }) {
   const { s, update, toast } = useStore()
-  const [step, setStep] = useState(1)
-  const [d, setD] = useState<RoleDraft>(() => defaultDraft(req))
+  const [step, setStep] = useState(() => Math.min(3, Math.max(1, Number(draft?.data.step) || 1)))
+  const [d, setD] = useState<RoleDraft>(() => draft ? { ...defaultDraft(req), ...(draft.data.form as Partial<RoleDraft>) } : defaultDraft(req))
   const [err, setErr] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   const set = <K extends keyof RoleDraft>(k: K, v: RoleDraft[K]) => { setD(x => ({ ...x, [k]: v })); setErr('') }
@@ -108,7 +108,13 @@ function PostRoleInner({ onClose, req }: { onClose: () => void; req?: Requisitio
   const finish = () => {
     for (const st of [1, 2]) { const e = checkStep(st, d); if (e) { setStep(st); setErr(e); return } }
     const n = picked.length
-    update(x => publishRole(x, d, picked, req), n ? `"${d.title.trim()}" is live. Invite sent to ${n} TPO${n > 1 ? 's' : ''}.` : `"${d.title.trim()}" is live. Invite colleges any time.`)
+    update(x => publishRole(draft ? E.deleteRoleDraft(x, draft.id) : x, d, picked, req), n ? `"${d.title.trim()}" is live. Invite sent to ${n} TPO${n > 1 ? 's' : ''}.` : `"${d.title.trim()}" is live. Invite colleges any time.`)
+    onClose()
+  }
+  // 5.2 Save draft (Naukri Campus / Superset): keep a half-filled role and finish it later.
+  const saveDraft = () => {
+    const title = d.title.trim() || 'Untitled role'
+    update(x => E.saveRoleDraft(draft ? E.deleteRoleDraft(x, draft.id) : x, title, { form: d, step }), `Draft "${title}" saved. Find it under Drafts on this page`)
     onClose()
   }
   const toggle = (id: string) => setPicked(x => x.includes(id) ? x.filter(y => y !== id) : [...x, id])
@@ -118,6 +124,7 @@ function PostRoleInner({ onClose, req }: { onClose: () => void; req?: Requisitio
     <>
       {step > 1 && <Button variant="secondary" icon={ArrowLeft} onClick={() => { setErr(''); setStep(step - 1) }}>Back</Button>}
       {step === 1 && <Button variant="secondary" onClick={onClose}>Cancel</Button>}
+      <Button variant="ghost" icon={Save} onClick={saveDraft}>Save draft</Button>
       {step < 3 ? <Button onClick={next}>Next<ArrowRight className="h-4 w-4" /></Button>
         : <Button icon={Send} onClick={finish}>Publish and invite ({picked.length})</Button>}
     </>

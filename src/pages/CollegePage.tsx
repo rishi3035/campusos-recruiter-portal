@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, BellRing, CalendarClock, ClipboardCheck, Download, Eye, FileText, Globe2, MailPlus, MoreHorizontal, Search, ShieldCheck, Sparkles, UserCheck, UserX, Users, Video } from 'lucide-react'
+import { ArrowLeft, BellRing, Bookmark, FileArchive, CalendarClock, ClipboardCheck, Download, Eye, FileText, Globe2, MailPlus, MoreHorizontal, Search, ShieldCheck, Sparkles, UserCheck, UserX, Users, Video } from 'lucide-react'
 import { useStore, go } from '../store'
 import * as E from '../logic/engine'
 import { STAGE_META } from '../logic/engine'
@@ -9,6 +9,7 @@ import { fmtDT, fmtDate, fmtTime, toMs } from '../logic/time'
 import { Avatar, Button, Card, DotChip, Drawer, Empty, Field, Modal, Pill, SourceTag, Tabs, Toggle, cx, inputCls } from '../components/ui'
 import { Dossier, ScoreModal, ScorecardModal, SlotModal, StagePill, aesTone } from '../components/Candidate'
 import { BulkBar } from '../components/BulkBar'
+import { makeZip } from '../logic/zip'
 import { DRIVE_STATUS, drivesInScope, shortTitle, sortDrives } from './CampusDrives'
 
 // ---------- rows: drive applicants + pool students who have not applied ----------
@@ -120,6 +121,8 @@ export function CollegePage({ id }: { id: string }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ id: string; top: number; left: number } | null>(null)
   const [modal, setModal] = useState<Modal_ | null>(null)
+  const [savingView, setSavingView] = useState(false)
+  const [viewName, setViewName] = useState('')
 
   useEffect(() => { setStage(stageArg && GROUPS.some(g => g.id === stageArg) ? stageArg : 'all'); setSel([]); setOpenId(null) }, [cid, stageArg])
   useEffect(() => { setSel([]) }, [s.activeRoleId])
@@ -198,6 +201,50 @@ export function CollegePage({ id }: { id: string }) {
       case 'cv': return toast('The verified CV opens as a PDF in the live portal. This demo has no files.', 'info')
       case 'offer_pdf': return toast('The offer letter opens as a PDF in the live portal. This demo has no files.', 'info')
       case 'reject': return setModal({ kind: 'reject', ids: [c.id] })
+    }
+  }
+
+  // 2.6 Save this filter (LinkedIn Recruiter saved searches)
+  const filtersNow = (): Record<string, string | boolean> => ({ branch, aes: String(minAes), stage, backlogs: noBacklog, q, fitOnly })
+  const saveFilter = () => {
+    const name = viewName.trim() || 'My filter'
+    update(x => E.saveView(x, name, filtersNow()), `Filter "${name}" saved. Pick it from Saved filters any time`)
+    setSavingView(false); setViewName('')
+  }
+  const applyView = (id: string) => {
+    const v = s.savedViews.find(x => x.id === id)
+    if (!v) return
+    const f = v.filters
+    setBranch(typeof f.branch === 'string' && (f.branch === 'all' || branches.includes(f.branch)) ? f.branch : 'all')
+    setMinAes(Number(f.aes) || 0)
+    setStage(typeof f.stage === 'string' && GROUPS.some(g => g.id === f.stage) ? f.stage : 'all')
+    setNoBacklog(f.backlogs === true)
+    setQ(typeof f.q === 'string' ? f.q : '')
+    if (typeof f.fitOnly === 'boolean') setFitOnly(f.fitOnly)
+    toast(`Showing "${v.name}"`, 'info')
+  }
+
+  // 2.6 Resumes ZIP (HirePro / Superset bulk resume download). Only students whose details are unlocked.
+  const resumesZip = () => {
+    const open = list.filter(r => r.pii && r.c)
+    if (!open.length) { toast('No shortlisted students in this list yet. Resumes unlock after shortlist.', 'warn'); return }
+    try {
+      const files = open.map(r => {
+        const c = r.c!
+        return {
+          name: `${c.name.replace(/[^A-Za-z0-9]+/g, '-')}-${c.roll}.txt`,
+          text: [c.name, `${col.name} · ${c.branch} · Batch ${c.batch}`, `Roll: ${c.roll}`, `CGPA: ${c.cgpa.toFixed(2)} · Backlogs: ${c.backlogs}`, `AIVI Employability Score: ${c.aes}`, c.test ? `Test: ${c.test.score}%` : 'Test: not taken', `Skills: ${c.skills.join(', ')}`, `Stage: ${STAGE_META[c.stage].label}`, '', 'Demo resume summary from CampusOS. The live portal adds the student\'s verified PDF.'].join('\n'),
+        }
+      })
+      const blob = new Blob([makeZip(files)], { type: 'application/zip' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url; a.download = `${col.short.replace(/\s+/g, '-')}-${jobName}-resumes.zip`
+      document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      toast(`${files.length} resume${files.length === 1 ? '' : 's'} in the ZIP. Students not yet shortlisted stay hidden`)
+    } catch {
+      toast('The download did not start. Try again, or use another browser.', 'warn')
     }
   }
 
@@ -293,6 +340,15 @@ export function CollegePage({ id }: { id: string }) {
               <div className="w-44"><Field label="Stage"><select aria-label="Stage" className={inputCls} value={stage} onChange={e => setStage(e.target.value)}>{GROUPS.map(g => <option key={g.id} value={g.id}>{g.label} ({counts[g.id]})</option>)}</select></Field></div>
               <label className="flex h-9 items-center gap-2 text-xs font-medium text-slate-600"><input type="checkbox" checked={noBacklog} onChange={e => setNoBacklog(e.target.checked)} className="accent-blue-600" />No backlogs</label>
               <Button variant="secondary" icon={Download} onClick={exportCsv}>Export CSV</Button>
+              <Button variant="secondary" icon={FileArchive} onClick={resumesZip}>Resumes ZIP</Button>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <SourceTag src="LinkedIn" />
+              <Button size="sm" variant="secondary" icon={Bookmark} onClick={() => setSavingView(true)}>Save this filter</Button>
+              {s.savedViews.length > 0 && <select aria-label="Saved filters" className={cx(inputCls, 'h-8 w-56 text-[13px]')} value="" onChange={e => applyView(e.target.value)}>
+                <option value="">Saved filters ({s.savedViews.length})</option>
+                {s.savedViews.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+              </select>}
             </div>
             <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />Names, CGPA and contact stay hidden until you shortlist a student. The export follows the same rule.</p>
           </Card>
@@ -378,6 +434,13 @@ export function CollegePage({ id }: { id: string }) {
       )}
 
       {/* 2.7 bulk bar */}
+      {savingView && (
+        <Modal open onClose={() => setSavingView(false)} title="Save this filter" sub="Saved for your team. Pick it from Saved filters on any college."
+          footer={<><Button variant="secondary" onClick={() => setSavingView(false)}>Cancel</Button><Button icon={Bookmark} onClick={saveFilter}>Save filter</Button></>}>
+          <Field label="Name"><input aria-label="Filter name" autoFocus className={inputCls} value={viewName} onChange={e => setViewName(e.target.value)} placeholder="For example: CSE, 80+, no backlogs" /></Field>
+          <p className="mt-2 text-[12px] text-slate-500">Keeps branch {branch === 'all' ? 'any' : branch}, AES {minAes ? `${minAes}+` : 'any'}, stage {group.label}{noBacklog ? ', no backlogs' : ''}{q ? `, search "${q}"` : ''}.</p>
+        </Modal>
+      )}
       <BulkBar n={sel.length} onClear={() => setSel([])} note={selP.length ? `${selP.length} of these have not applied yet. Invite them first; the other actions skip them.` : undefined}
         actions={[
           { id: 'shortlist', label: `Shortlist ${selC.length}`, variant: 'primary', icon: UserCheck, onClick: bulkShortlist, why: selC.length ? undefined : 'Tick students who applied' },

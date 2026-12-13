@@ -19,7 +19,7 @@ export type Stage =
   | 'declined'      // student declined / offer expired
   | 'reneged'       // accepted then backed out
 
-export type DriveStatus = 'draft' | 'invited' | 'pending_tpo' | 'live' | 'declined' | 'closed'
+export type DriveStatus = 'draft' | 'invited' | 'pending_tpo' | 'live' | 'paused' | 'declined' | 'closed'
 export type MemberRole = 'lead_hr' | 'co_recruiter' | 'hiring_manager' | 'panelist'
 export type Verdict = 'strong_hire' | 'hire' | 'waitlist' | 'no_hire'
 
@@ -55,6 +55,7 @@ export interface Offer {
   joiningDate: string; expiresAt: string; sentAt?: string
   approvedBy?: string; approvalChannel?: 'Slack' | 'Teams' | 'Portal'
   esign?: { status: 'pending' | 'signed'; at?: string; method: 'Aadhaar eSign' }
+  reminders?: number
 }
 
 export interface HrmsRecord {
@@ -175,6 +176,7 @@ export interface Drive {
 export interface Member {
   id: string; name: string; title: string; email: string; role: MemberRole
   status: 'active' | 'suspended' | 'invited'; sso: boolean
+  driveIds?: string[]           // panelist: only these drives (empty or missing = all)
 }
 
 export interface Notification {
@@ -211,7 +213,7 @@ export interface Shortlist { id: string; roleId: string; name: string; ids: stri
 export interface State {
   version: number
   now: string
-  company: { name: string; industry: string; hq: string; state: string; website: string; hrms: string; banner: string }
+  company: { name: string; industry: string; hq: string; state: string; website: string; hrms: string; banner: string; brandSavedAt?: string }
   me: string                    // member id signed in
   members: Member[]
   colleges: College[]
@@ -231,4 +233,13 @@ export interface State {
   activeRoleId: string | 'all'
   pool: PoolStudent[]
   shortlists: Shortlist[]
+  signedOut?: boolean
+  roleDrafts?: RoleDraftSaved[]
+  prefs?: Prefs
+}
+
+export interface RoleDraftSaved { id: string; title: string; at: string; data: Record<string, unknown> }
+export interface Prefs {
+  notify?: Record<string, boolean>
+  webhook?: { system?: string; realtime?: boolean; offer?: boolean; lock?: boolean }
 }

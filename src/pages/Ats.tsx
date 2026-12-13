@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ClipboardCheck, Upload, Webhook, Download, Zap, Play, CheckCircle2, XCircle, AlertTriangle, Send, Save, Copy, RefreshCcw, FileArchive, Filter, ListChecks, Bell, MailX, Lock, FileSignature } from 'lucide-react'
 import { useStore } from '../store'
 import * as E from '../logic/engine'
-import type { RuleId } from '../logic/types'
+import type { Prefs, RuleId } from '../logic/types'
 import { fmtDT, relative } from '../logic/time'
 import { Button, Card, CardHead, DotChip, Field, IconChip, Modal, Pill, SourceTag, Toggle, cx, inputCls } from '../components/ui'
 import { candidateRows, importScores, type ImportRow } from './atsLogic'
@@ -162,8 +162,10 @@ function ImportCard() {
 function WebhookCard() {
   const { s, update, toast } = useStore()
   const hrms = s.integrations.find(i => i.id === 'i-hrms')
-  const [system, setSystem] = useState(hrms?.vendor ?? 'Workday')
-  const [sw, setSw] = useState({ realtime: true, offer: true, lock: true })
+  const wh = s.prefs?.webhook ?? {}
+  const system = wh.system ?? hrms?.vendor ?? 'Workday'
+  const sw = { realtime: wh.realtime ?? true, offer: wh.offer ?? true, lock: wh.lock ?? true }
+  const setWh = (patch: NonNullable<Prefs['webhook']>) => update(x => E.setPref(x, 'webhook', { ...(x.prefs?.webhook ?? {}), ...patch }))
   const url = `https://hooks.rsystems-demo.com/${system.toLowerCase()}/campusos`
   const pings = s.log.filter(l => l.rule === 'ATS webhook').slice(0, 4)
   const pushed = s.candidates.map(c => c.hrms?.pushedAt).filter((x): x is string => !!x).sort()
@@ -173,14 +175,14 @@ function WebhookCard() {
     <Card>
       <CardHead title="Outbound ATS webhook sync" sub="Hires and stage changes go to your HR system" icon={Webhook} tone="teal" right={<Pill tone="green">{system}</Pill>} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="HR system"><select aria-label="HR system" className={inputCls} value={system} onChange={e => { setSystem(e.target.value); toast(`HR system set to ${e.target.value}`, 'info') }}>{ATS.map(a => <option key={a}>{a}</option>)}</select></Field>
+        <Field label="HR system"><select aria-label="HR system" className={inputCls} value={system} onChange={e => { setWh({ system: e.target.value }); toast(`HR system set to ${e.target.value}`, 'info') }}>{ATS.map(a => <option key={a}>{a}</option>)}</select></Field>
         <Field label="Last sync"><p className="flex h-9 items-center text-[13px] font-semibold text-slate-800">{last ? `${relative(last, s.now)} · ${fmtDT(last)}` : 'Not synced yet'}</p></Field>
       </div>
       <p className="mt-3 truncate rounded-lg bg-slate-50 px-3 py-2 font-mono text-[11.5px] text-slate-600" title={url}>{url}</p>
-      <div className="mt-3 space-y-2">{SW.map(([k, l]) => <div key={k} className="flex items-center justify-between text-[13px] text-slate-700"><span>{l}</span><Toggle label={l} on={sw[k]} onChange={v => { setSw(p => ({ ...p, [k]: v })); toast(`${l}: ${v ? 'on' : 'off'}`, 'info') }} /></div>)}</div>
+      <div className="mt-3 space-y-2">{SW.map(([k, l]) => <div key={k} className="flex items-center justify-between text-[13px] text-slate-700"><span>{l}</span><Toggle label={l} on={sw[k]} onChange={v => { setWh({ [k]: v }); toast(`${l}: ${v ? 'on' : 'off'}`, 'info') }} /></div>)}</div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="secondary" icon={Send} onClick={() => update(x => { const d = E.clone(x); E.log(d, 'ATS webhook', `Test ping to ${system}: OK, answered in 210 ms`); return d }, `Test ping sent. ${system} answered OK`)}>Send test</Button>
-        <Button variant="secondary" icon={Save} onClick={() => toast('Webhook saved')}>Save webhook</Button>
+        <Button variant="secondary" icon={Save} onClick={() => { setWh({ system, ...sw }); toast(`Webhook saved. ${system} gets updates as set above`) }}>Save webhook</Button>
       </div>
       {pings.length > 0 && <ul className="mt-3 space-y-1">{pings.map(p => <li key={p.id} className="flex gap-2 text-[12px]"><span className="w-16 shrink-0 text-slate-400">{relative(p.at, s.now)}</span><span className="text-slate-700">{p.text}</span></li>)}</ul>}
       <details className="mt-4 rounded-lg border border-slate-200 px-3 py-2">

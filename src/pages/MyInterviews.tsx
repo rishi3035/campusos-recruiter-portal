@@ -19,7 +19,7 @@ export function MyInterviews() {
   const [scoring, setScoring] = useState<Item | null>(null)
   const [past, setPast] = useState<Item | null>(null)
   const items: Item[] = s.slots
-    .filter(sl => sl.panelIds.includes(s.me) && sl.candidateId)
+    .filter(sl => sl.panelIds.includes(s.me) && sl.candidateId && E.memberSeesDrive(user, sl.driveId))
     .map(sl => { const c = E.byId(s.candidates, sl.candidateId)!; return { slot: sl, c, mine: c?.scorecards.find(k => k.panelistId === s.me) } })
     .filter(x => x.c)
   const upcoming = items.filter(x => !x.mine && ['slot_booked', 'interviewing'].includes(x.c.stage)).sort((a, b) => toMs(a.slot.at) - toMs(b.slot.at))
@@ -43,7 +43,7 @@ export function MyInterviews() {
               const started = toMs(slot.at) <= toMs(s.now)
               const role = E.roleOf(s, c), col = E.collegeOf(s, c.collegeId)
               return (
-                <div key={slot.id} data-slot={slot.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                <div key={slot.id} data-slot={slot.id} data-drive={slot.driveId} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <div className="w-36 shrink-0"><p className="text-[13px] font-semibold text-slate-900">{fmtDT(slot.at).replace(' IST', '')}</p><p className="text-[11px] text-slate-500">{relative(slot.at, s.now)} · {slot.round}</p></div>
                   <Avatar name={c.name} size="sm" />
                   <div className="min-w-[160px] flex-1"><p className="text-[13px] font-semibold text-slate-800">{shownName(c)}</p><p className="truncate text-[11px] text-slate-500">{col.short} · {role.title}</p></div>
@@ -67,7 +67,7 @@ export function MyInterviews() {
             <table className="w-full text-[13px]">
               <thead><tr className="bg-slate-50/60 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500"><th className="px-5 py-2.5">Student</th><th className="px-3 py-2.5">When</th><th className="px-3 py-2.5">Your verdict</th><th className="px-3 py-2.5">Your average</th><th className="px-5 py-2.5 text-right" /></tr></thead>
               <tbody>{done.map(it => (
-                <tr key={it.slot.id} className="border-t border-slate-100">
+                <tr key={it.slot.id} data-drive={it.slot.driveId} className="border-t border-slate-100">
                   <td className="px-5 py-3"><span className="flex items-center gap-2.5"><Avatar name={it.c.name} size="sm" /><span><b className="block text-slate-800">{shownName(it.c)}</b><span className="text-[11px] text-slate-500">{E.collegeOf(s, it.c.collegeId).short} · {E.roleOf(s, it.c).title}</span></span></span></td>
                   <td className="px-3 py-3 text-[12px] text-slate-600">{fmtDT(it.slot.at)}</td>
                   <td className="px-3 py-3"><Pill tone={it.mine!.verdict === 'no_hire' ? 'red' : it.mine!.verdict === 'waitlist' ? 'amber' : 'green'}>{VERDICT_LABEL[it.mine!.verdict]}</Pill></td>

@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { FileSignature, Send, CheckCircle2, Lock, UploadCloud, UserCheck, Download, Search, Printer, FileText, PenLine, XCircle, IndianRupee, Briefcase, Users, History as HistoryIcon } from 'lucide-react'
+import { FileSignature, Send, CheckCircle2, Lock, UploadCloud, UserCheck, Download, Search, Printer, FileText, PenLine, XCircle, IndianRupee, Briefcase, Users, History as HistoryIcon, BellRing, CalendarPlus, Undo2 } from 'lucide-react'
 import { useStore, go } from '../store'
 import * as E from '../logic/engine'
 import type { Candidate, Stage, State } from '../logic/types'
-import { fmtDateY } from '../logic/time'
+import { fmtDateY, relative } from '../logic/time'
 import { Avatar, Button, Card, CardHead, DotChip, Field, Kpi, Modal, Pill, SourceTag, Tabs, cx, inputCls, lpa } from '../components/ui'
 import { Dossier, StagePill, displayName } from '../components/Candidate'
 
@@ -218,6 +218,8 @@ function PipeCard({ c, name, sel, onSel, onOpen, onEdit }: { c: Candidate; name:
   const col = E.collegeOf(s, c.collegeId)
   const ctc = c.offer?.ctcLpa ?? E.offerFor(s, c).ctcLpa
   const act = (fn: (x: State) => State, msg: string) => update(fn, msg)
+  const [withdrawing, setWithdrawing] = useState(false)
+  const canWithdraw = ['offer_ready', 'offer_sent', 'accepted'].includes(c.stage)
   return (
     <div className={cx('rounded-lg border bg-white p-2.5', sel ? 'border-blue-400' : 'border-slate-200')}>
       <div className="flex items-start gap-2">
@@ -232,7 +234,10 @@ function PipeCard({ c, name, sel, onSel, onOpen, onEdit }: { c: Candidate; name:
         {c.stage === 'offer_sent' && <>
           <Button size="sm" variant="success" onClick={() => act(x => E.esign(x, c.id), `${c.name} signed the offer (demo)`)}>Mark signed</Button>
           <Button size="sm" variant="ghost" onClick={() => act(x => E.declineOffer(x, c.id), `${c.name} declined. Backfill rule ran`)}>Mark declined</Button>
+          <Button size="sm" variant="secondary" icon={BellRing} aria-label={`Remind ${c.name}`} title="Sends the student a nudge to e-sign" onClick={() => act(x => E.remindOffer(x, c.id), `Reminder sent to ${name} to e-sign`)}>Remind</Button>
+          <Button size="sm" variant="secondary" icon={CalendarPlus} aria-label={`Extend ${c.name}`} title="Gives the student 3 more days to sign" onClick={() => act(x => E.extendOffer(x, c.id, 3), `${name} has 3 more days to sign`)}>Extend 3 days</Button>
         </>}
+        {canWithdraw && <Button size="sm" variant="ghost" icon={Undo2} aria-label={`Withdraw ${c.name}`} onClick={() => setWithdrawing(true)}>Withdraw</Button>}
         {c.stage === 'accepted' && <Button size="sm" variant="success" icon={Lock} onClick={() => act(x => E.tpoLock(x, c.id), `${col.short} TPO confirmed ${c.name}`)}>TPO confirm</Button>}
         {c.stage === 'placed' && <>
           <Button size="sm" variant="secondary" icon={UploadCloud} disabled={!!c.hrms?.pushedAt} title={c.hrms?.pushedAt ? `Already sent to ${s.company.hrms}` : undefined} onClick={() => act(x => E.pushHrms(x, c.id), `${c.name} sent to ${s.company.hrms}`)}>{c.hrms?.pushedAt ? 'In HRMS' : 'Push to HRMS'}</Button>
@@ -241,7 +246,24 @@ function PipeCard({ c, name, sel, onSel, onOpen, onEdit }: { c: Candidate; name:
         {c.stage === 'joined' && <span className="text-[11px] text-emerald-700">Joined {fmtDateY(c.offer?.joiningDate)}</span>}
       </div>
       {c.stage === 'placed' && !c.hrms && <p className="mt-1 text-[10px] text-slate-400">Push to HRMS first, then mark joined</p>}
+      {c.stage === 'offer_sent' && c.offer && <p className="mt-1 text-[10px] text-slate-500">Sign by {fmtDateY(c.offer.expiresAt)} ({relative(c.offer.expiresAt, s.now)}){c.offer.reminders ? ` · ${c.offer.reminders} reminder${c.offer.reminders === 1 ? '' : 's'} sent` : ''}</p>}
+      {withdrawing && <WithdrawModal c={c} name={name} onClose={() => setWithdrawing(false)} />}
     </div>
+  )
+}
+
+const WITHDRAW_REASONS = ['Role put on hold', 'Background check failed', 'Headcount cut', 'Student asked to drop out', 'Other']
+
+// 4.1 Withdraw offer (Handshake / Superset). Rule 6 backfill runs after.
+function WithdrawModal({ c, name, onClose }: { c: Candidate; name: string; onClose: () => void }) {
+  const { update } = useStore()
+  const [reason, setReason] = useState(WITHDRAW_REASONS[0])
+  return (
+    <Modal open onClose={onClose} title={`Withdraw the offer to ${name}?`} sub="The student and the college TPO are told. The next student on the waitlist moves up."
+      footer={<><Button variant="secondary" onClick={onClose}>Keep offer</Button><Button variant="danger" icon={Undo2} onClick={() => { update(x => E.withdrawOffer(x, c.id, reason), `Offer to ${name} withdrawn. Backfill rule ran`); onClose() }}>Withdraw offer</Button></>}>
+      <Field label="Reason"><select aria-label="Withdraw reason" className={inputCls} value={reason} onChange={e => setReason(e.target.value)}>{WITHDRAW_REASONS.map(r => <option key={r}>{r}</option>)}</select></Field>
+      <p className="mt-2 text-[12px] text-slate-500">This cannot be undone after 10 seconds. Use Undo on the message if you pressed it by mistake.</p>
+    </Modal>
   )
 }
 

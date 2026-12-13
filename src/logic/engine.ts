@@ -595,3 +595,103 @@ export function saveShortlist(s: State, roleId: string, name: string, ids: strin
   d.shortlists = [...(d.shortlists ?? []), { id: nextId(d, 'sl'), roleId, name, ids: [...ids] }]
   return d
 }
+
+// ---------- 3.0 finishing actions ----------
+export function signOut(s: State): State { return { ...s, signedOut: true } }
+
+export function signIn(s: State, email: string): { s: State; ok: boolean } {
+  const m = s.members.find(x => x.email.toLowerCase() === email.trim().toLowerCase())
+  if (!m || m.status === 'suspended') return { s, ok: false }
+  const d = clone(s)
+  d.me = m.id; d.signedOut = false
+  log(d, 'Sign in', `${m.name} signed in`)
+  return { s: d, ok: true }
+}
+
+// 2.11 Pause drive: live ⇄ paused. Students cannot apply while paused.
+export function pauseDrive(s: State, driveId: string): State {
+  const dr0 = byId(s.drives, driveId)
+  if (!dr0 || (dr0.status !== 'live' && dr0.status !== 'paused')) return s
+  const d = clone(s)
+  const dr = byId(d.drives, driveId)!
+  const col = collegeOf(d, dr.collegeId)
+  const pausing = dr.status === 'live'
+  dr.status = pausing ? 'paused' : 'live'
+  dr.chat.push({ id: nextId(d, 'm'), from: 'hr', name: memberName(d, d.me), at: d.now, text: pausing ? 'We are pausing applications for this drive for now. Students already in process carry on.' : 'Applications are open again for this drive.' })
+  log(d, 'Drive', `${col.short} drive ${pausing ? 'paused' : 'resumed'} by ${memberName(d, d.me)}`)
+  notify(d, 'tpo', `${col.short} TPO told: drive ${pausing ? 'paused' : 'resumed'}`, `drive-${dr.id}`)
+  return d
+}
+
+// 4.1 Offer follow-ups
+export function remindOffer(s: State, id: string): State {
+  const c0 = s.candidates.find(x => x.id === id)
+  if (!c0 || c0.stage !== 'offer_sent' || !c0.offer) return s
+  return mutate(s, id, (d, c) => {
+    c.offer!.reminders = (c.offer!.reminders ?? 0) + 1
+    c.history.push({ at: d.now, stage: 'note', by: memberName(d, d.me), note: `Reminder sent to sign the offer (${c.offer!.reminders} so far)` })
+    log(d, 'Offers', `Reminder sent to ${c.name} to e-sign the offer`)
+  })
+}
+
+export function extendOffer(s: State, id: string, days: number): State {
+  const c0 = s.candidates.find(x => x.id === id)
+  if (!c0 || c0.stage !== 'offer_sent' || !c0.offer || days <= 0) return s
+  return mutate(s, id, (d, c) => {
+    c.offer!.expiresAt = addDays(c.offer!.expiresAt, days)
+    c.history.push({ at: d.now, stage: 'note', by: memberName(d, d.me), note: `Offer expiry extended by ${days} day${days === 1 ? '' : 's'} to ${fmtDT(c.offer!.expiresAt)}` })
+    log(d, 'Offers', `${c.name}'s offer extended by ${days} day${days === 1 ? '' : 's'}`)
+  })
+}
+
+export function withdrawOffer(s: State, id: string, reason: string): State {
+  const c0 = s.candidates.find(x => x.id === id)
+  if (!c0 || !['offer_ready', 'offer_sent', 'accepted'].includes(c0.stage)) return s
+  let d = mutate(s, id, (dd, c) => {
+    c.offer = undefined
+    setStage(dd, c, 'rejected', memberName(dd, dd.me), `Offer withdrawn by HR: ${reason}`)
+    const col = collegeOf(dd, c.collegeId)
+    notify(dd, 'offer', `Offer to ${c.name} withdrawn. ${col.short} TPO and the student were told`, `college-${col.id}`)
+  })
+  d = backfill(d, id)
+  return d
+}
+
+// 5.2 Save draft
+export function saveRoleDraft(s: State, title: string, data: Record<string, unknown>): State {
+  const d = clone(s)
+  d.roleDrafts = d.roleDrafts ?? []
+  d.roleDrafts.push({ id: nextId(d, 'draft'), title: title.trim() || 'Untitled role', at: d.now, data })
+  return d
+}
+export function deleteRoleDraft(s: State, id: string): State {
+  return { ...s, roleDrafts: (s.roleDrafts ?? []).filter(x => x.id !== id) }
+}
+
+// 2.6 Save this filter
+export function saveView(s: State, name: string, filters: Record<string, string | boolean>): State {
+  const d = clone(s)
+  d.savedViews.push({ id: nextId(d, 'view'), name: name.trim() || 'My filter', filters })
+  return d
+}
+
+// 7.1 Add to drives
+export function setMemberDrives(s: State, memberId: string, driveIds: string[]): State {
+  const d = clone(s)
+  const m = byId(d.members, memberId)
+  if (!m) return s
+  m.driveIds = driveIds
+  log(d, 'Team', `${m.name} can now see ${driveIds.length ? `${driveIds.length} drive${driveIds.length === 1 ? '' : 's'}` : 'every drive'}`)
+  return d
+}
+export function memberSeesDrive(m: { driveIds?: string[] }, driveId: string) { return !m.driveIds?.length || m.driveIds.includes(driveId) }
+
+// Settings kept between visits
+export function setPref<K extends keyof NonNullable<State['prefs']>>(s: State, key: K, value: NonNullable<State['prefs']>[K]): State {
+  return { ...s, prefs: { ...(s.prefs ?? {}), [key]: value } }
+}
+
+// 8.4 Save brand page
+export function saveBrand(s: State, company: State['company']): State {
+  return { ...s, company: { ...company, name: company.name.trim(), brandSavedAt: s.now } }
+}

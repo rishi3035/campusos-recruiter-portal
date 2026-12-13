@@ -127,7 +127,7 @@ export function Layout({ page, children }: { page: string; children: ReactNode }
             <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-slate-800">{user.name}</span><span className="block truncate text-[11px] text-slate-500">{ROLE_LABEL[user.role]}</span></span>
             <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
           </button>
-          <button aria-label="Sign out" onClick={() => update(x => ({ ...x }), 'Signed out of the demo (data kept)')} className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><LogOut className="h-3.5 w-3.5" /></button>
+          <button aria-label="Sign out" onClick={() => update(x => E.signOut(x))} className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><LogOut className="h-3.5 w-3.5" /></button>
         </div>
         {userMenu && (
           <Pop onClose={() => setUserMenu(false)} pos="bottom-20 left-3" className="w-60 p-2">

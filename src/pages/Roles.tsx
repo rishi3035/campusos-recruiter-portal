@@ -6,8 +6,8 @@ import {
 import { useStore, go } from '../store'
 import * as E from '../logic/engine'
 import { activeRole, openRoles } from '../logic/match'
-import type { DriveStatus, Requisition, Role, State } from '../logic/types'
-import { fmtDate } from '../logic/time'
+import type { DriveStatus, Requisition, Role, RoleDraftSaved, State } from '../logic/types'
+import { fmtDate, relative } from '../logic/time'
 import { Avatar, Bar, Button, Card, CardHead, DotChip, Empty, Field, Pill, SourceTag, cx, inputCls, lpa } from '../components/ui'
 import { PostRole } from '../components/PostRole'
 
@@ -21,6 +21,7 @@ const DRIVE_PILL: Record<DriveStatus, { label: string; tone: 'green' | 'amber' |
   draft: { label: 'Draft', tone: 'slate' },
   declined: { label: 'Declined', tone: 'red' },
   closed: { label: 'Closed', tone: 'slate' },
+  paused: { label: 'Paused', tone: 'slate' },
 }
 
 /** Live (not declined) drive for a role at a college. */
@@ -44,7 +45,7 @@ const scrollTo = (id: string) => { try { document.getElementById(id)?.scrollInto
 
 export function Roles() {
   const { s, update, toast } = useStore()
-  const [posting, setPosting] = useState<{ req?: Requisition } | null>(null)
+  const [posting, setPosting] = useState<{ req?: Requisition; draft?: RoleDraftSaved } | null>(null)
   const [showReqs, setShowReqs] = useState(false)
   const open = openRoles(s)
   const approved = s.requisitions.filter(r => r.status === 'approved')
@@ -69,13 +70,26 @@ export function Roles() {
         </div>
       </div>
 
+      {(s.roleDrafts?.length ?? 0) > 0 && (
+        <Card className="mb-6">
+          <CardHead title={<span className="flex flex-wrap items-center gap-2">Drafts <SourceTag src="Naukri Campus" /></span>} sub="Roles you started but have not published. Students and colleges can't see these." />
+          <ul className="divide-y divide-slate-100">{s.roleDrafts!.map(dr => (
+            <li key={dr.id} className="flex flex-wrap items-center gap-3 py-2.5">
+              <span className="min-w-0 flex-1"><b className="block truncate text-[13px] text-slate-800">{dr.title}</b><span className="text-[11px] text-slate-500">Saved {relative(dr.at, s.now)} · step {Number(dr.data.step) || 1} of 3</span></span>
+              <Button size="sm" aria-label={`Continue ${dr.title}`} onClick={() => setPosting({ draft: dr })}>Continue</Button>
+              <Button size="sm" variant="ghost" aria-label={`Delete draft ${dr.title}`} onClick={() => update(x => E.deleteRoleDraft(x, dr.id), `Draft "${dr.title}" deleted`)}>Delete</Button>
+            </li>
+          ))}</ul>
+        </Card>
+      )}
+
       {showReqs && <HrmsRequisitions reqs={approved} onPost={r => setPosting({ req: r })} onHide={() => setShowReqs(false)} />}
 
       <Requisitions onInvite={id => { if (s.activeRoleId !== id) update(x => E.setActiveRole(x, id)); scrollTo('directory') }} onPost={() => setPosting({})} />
       <Directory />
       <Outreach />
 
-      <PostRole open={!!posting} req={posting?.req} onClose={() => setPosting(null)} />
+      <PostRole key={posting?.draft?.id ?? 'new'} open={!!posting} req={posting?.req} draft={posting?.draft} onClose={() => setPosting(null)} />
     </>
   )
 }

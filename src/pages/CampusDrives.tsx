@@ -15,8 +15,9 @@ export const DRIVE_STATUS: Record<Drive['status'], { label: string; tone: 'green
   declined: { label: 'Declined', tone: 'red' },
   closed: { label: 'Closed', tone: 'slate' },
   draft: { label: 'Draft', tone: 'sky' },
+  paused: { label: 'Paused', tone: 'slate' },
 }
-const RANK: Record<Drive['status'], number> = { live: 0, pending_tpo: 1, invited: 1, draft: 2, closed: 3, declined: 4 }
+const RANK: Record<Drive['status'], number> = { live: 0, paused: 1, pending_tpo: 1, invited: 1, draft: 2, closed: 3, declined: 4 }
 
 /** "Software Development Engineer (SDE-1)" → "SDE-1". */
 export function shortTitle(r?: Role) {
@@ -52,15 +53,17 @@ export function CampusDrives() {
   const [sort, setSort] = useState<'matches' | 'name'>('matches')
   const [inviting, setInviting] = useState(false)
   const [merging, setMerging] = useState(false)
+  const [batch, setBatch] = useState<'all' | string>('all')
   const role = s.activeRoleId === 'all' ? undefined : E.byId(s.roles, s.activeRoleId)
-  const scope = useMemo(() => drivesInScope(s), [s])
+  const batches = useMemo(() => [...new Set(s.drives.map(d => d.batch))].sort((a, b) => b - a), [s.drives])
+  const scope = useMemo(() => drivesInScope(s).filter(d => batch === 'all' || d.batch === Number(batch)), [s, batch])
 
   const rows = useMemo(() => s.colleges
     .map(c => {
       const drives = sortDrives(scope.filter(d => d.collegeId === c.id))
       return { c, drives, drive: drives[0] as Drive | undefined, st: collegeStats(s, c.id, s.activeRoleId) }
     })
-    .filter(x => x.drives.length || x.c.partner), [s, scope])
+    .filter(x => x.drives.length || (batch === 'all' && x.c.partner)), [s, scope, batch])
 
   const inTab = (x: (typeof rows)[number], t: Tab) => t === 'all' || (t === 'live' ? x.drive?.status === 'live' : t === 'waiting' ? isWaiting(x.drive) : !!x.drive && ['closed', 'declined'].includes(x.drive.status))
   const list = rows.filter(x => inTab(x, tab)).sort((a, b) => sort === 'name' ? a.c.name.localeCompare(b.c.name) : (b.st.best - a.st.best) || (b.st.eligible - a.st.eligible) || a.c.name.localeCompare(b.c.name))
@@ -78,7 +81,7 @@ export function CampusDrives() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">Campus Drives & Approvals</h1>
-            <DotChip>{scope.length} drive{scope.length === 1 ? '' : 's'}</DotChip>
+            <span data-testid="drive-count"><DotChip>{scope.length} drive{scope.length === 1 ? '' : 's'}</DotChip></span>
           </div>
           <p className="mt-1 max-w-3xl text-sm text-slate-500">Colleges for {role ? role.title : 'all your open jobs'}. Click a college to see every student who fits, best match first.</p>
         </div>
@@ -101,6 +104,14 @@ export function CampusDrives() {
             )
           })}
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
+          <SourceTag src="Naukri Campus" />Batch
+          <select aria-label="Batch" value={batch} onChange={e => setBatch(e.target.value)} className={cx(inputCls, 'h-8 w-32 text-[13px]')}>
+            <option value="all">All batches</option>
+            {batches.map(b => <option key={b} value={String(b)}>Batch {b}</option>)}
+          </select>
+        </label>
         <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
           <SourceTag src="Superset" />Sort
           <select aria-label="Sort colleges" value={sort} onChange={e => setSort(e.target.value as 'matches' | 'name')} className={cx(inputCls, 'h-8 w-40 text-[13px]')}>
@@ -108,6 +119,7 @@ export function CampusDrives() {
             <option value="name">Name</option>
           </select>
         </label>
+        </div>
       </div>
 
       {/* 2.3 college list */}
@@ -116,7 +128,7 @@ export function CampusDrives() {
           const waiting = isWaiting(drive)
           return (
             <Card key={c.id} className="cursor-pointer transition hover:border-blue-300">
-              <div data-college={c.id} data-best={st.best} data-name={c.name} onClick={() => go(`college-${c.id}`)}>
+              <div data-college={c.id} data-batch={drive?.batch} data-best={st.best} data-name={c.name} onClick={() => go(`college-${c.id}`)}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={c.short} />

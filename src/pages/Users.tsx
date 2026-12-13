@@ -53,9 +53,10 @@ export function Users() {
 function TeamTable({ onAdd }: { onAdd: () => void }) {
   const { s, update } = useStore()
   const [confirm, setConfirm] = useState<{ m: Member; role: MemberRole } | null>(null)
+  const [drivesOf, setDrivesOf] = useState<Member | null>(null)
   const drivesFor = (m: Member) => {
     if (m.role !== 'panelist') return 'All drives'
-    const ids = [...new Set(s.slots.filter(sl => sl.panelIds.includes(m.id)).map(sl => sl.driveId))]
+    const ids = m.driveIds?.length ? m.driveIds : [...new Set(s.slots.filter(sl => sl.panelIds.includes(m.id)).map(sl => sl.driveId))]
     if (!ids.length) return 'No drives yet'
     return ids.map(id => { const d = E.byId(s.drives, id); return d ? E.collegeOf(s, d.collegeId).short : '' }).filter(Boolean).join(', ')
   }
@@ -72,7 +73,7 @@ function TeamTable({ onAdd }: { onAdd: () => void }) {
               <tr key={m.id} className="border-t border-slate-100">
                 <td className="px-5 py-3"><span className="flex items-center gap-2.5"><Avatar name={m.name} size="sm" /><span className="min-w-0"><b className="block truncate text-slate-800">{m.name}{self ? ' (you)' : ''}</b><span className="block truncate text-[11px] text-slate-500">{m.title} · {m.email}</span></span></span></td>
                 <td className="px-3 py-3">{self ? <span title="You can't change your own role"><Pill tone="blue">{ROLE[m.role]}</Pill></span> : <select aria-label={`Role for ${m.name}`} value={m.role} onChange={e => setConfirm({ m, role: e.target.value as MemberRole })} className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}</td>
-                <td className="max-w-[180px] truncate px-3 py-3 text-[12px] text-slate-600">{drivesFor(m)}</td>
+                <td className="max-w-[220px] px-3 py-3 text-[12px] text-slate-600"><span className="flex items-center gap-2"><span className="truncate">{drivesFor(m)}</span>{m.role === 'panelist' && <button aria-label={`Add ${m.name} to drives`} onClick={() => setDrivesOf(m)} className="shrink-0 rounded-md bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100">Add to drives</button>}</span></td>
                 <td className="px-3 py-3"><Pill tone={m.status === 'active' ? 'green' : m.status === 'invited' ? 'amber' : 'red'}>{m.status === 'active' ? 'Active' : m.status === 'invited' ? 'Invited' : 'Suspended'}</Pill></td>
                 <td className="px-3 py-3">{m.sso ? <Pill tone="green"><Lock className="h-3 w-3" />Company SSO</Pill> : <Pill tone="slate">Password</Pill>}</td>
                 <td className="px-5 py-3 text-right">{self ? <span className="text-[11px] text-slate-400">That's you</span> : <button onClick={() => setM(m.id, x => { x.status = x.status === 'suspended' ? 'active' : 'suspended' }, m.status === 'suspended' ? `${m.name} can sign in again` : `${m.name} is suspended and cannot sign in`)} className={cx('rounded-lg px-2.5 py-1.5 text-[12px] font-semibold', m.status === 'suspended' ? 'bg-blue-50 text-blue-700 hover:bg-blue-100' : 'bg-red-50 text-red-700 hover:bg-red-100')}>{m.status === 'suspended' ? 'Reactivate' : 'Suspend'}</button>}</td>
@@ -81,6 +82,7 @@ function TeamTable({ onAdd }: { onAdd: () => void }) {
           })}</tbody>
         </table>
       </div>
+      {drivesOf && <DrivesModal m={drivesOf} onClose={() => setDrivesOf(null)} />}
       {confirm && (
         <Modal open onClose={() => setConfirm(null)} title={`Make ${confirm.m.name} ${ROLE[confirm.role]}?`} sub="Access changes at once." footer={<><Button variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button><Button onClick={() => { setM(confirm.m.id, x => { x.role = confirm.role }, `${confirm.m.name} is now ${ROLE[confirm.role]}`); setConfirm(null) }}>Change role</Button></>}>
           <p className="text-[13px] text-slate-600">{ROLE_MEANING[confirm.role]}</p>
@@ -146,9 +148,34 @@ const NOTES: { id: string; label: string; sub: string }[] = [
   { id: 'signed', label: 'Offers signed or declined', sub: 'A student answers an offer' },
   { id: 'digest', label: 'Daily summary email', sub: 'One email at 9 AM with what needs you' },
 ]
+// 7.1 Add to drives (HirePro panel access). Empty list = every drive.
+function DrivesModal({ m, onClose }: { m: Member; onClose: () => void }) {
+  const { s, update } = useStore()
+  const list = s.drives.filter(d => d.status !== 'declined')
+  const [picked, setPicked] = useState<string[]>(m.driveIds ?? [])
+  const flip = (id: string) => setPicked(x => x.includes(id) ? x.filter(y => y !== id) : [...x, id])
+  return (
+    <Modal open onClose={onClose} title={`Which drives can ${m.name} see?`} sub="A panelist only sees interviews and students from these drives. Tick none to allow every drive."
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button icon={Check} onClick={() => { update(x => E.setMemberDrives(x, m.id, picked), picked.length ? `${m.name} can now see ${picked.length} drive${picked.length === 1 ? '' : 's'}` : `${m.name} can see every drive`); onClose() }}>Save drives</Button></>}>
+      <ul className="max-h-72 space-y-1 overflow-y-auto">{list.map(d => {
+        const c = E.collegeOf(s, d.collegeId), r = E.byId(s.roles, d.roleId)
+        return (
+          <li key={d.id}><label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] hover:bg-slate-50">
+            <input type="checkbox" value={d.id} aria-label={`${c.short} ${r?.title ?? ''}`} className="accent-blue-600" checked={picked.includes(d.id)} onChange={() => flip(d.id)} />
+            <span className="min-w-0 flex-1 truncate"><b className="text-slate-800">{c.short}</b> · {r?.title ?? 'Role'} · Batch {d.batch}</span>
+          </label></li>
+        )
+      })}</ul>
+    </Modal>
+  )
+}
+
+const NOTE_DEFAULT: Record<string, boolean> = { tpo: true, score: true, missing: true, signed: true, digest: false }
+
 function Notifications() {
-  const { toast } = useStore()
-  const [on, setOn] = useState<Record<string, boolean>>({ tpo: true, score: true, missing: true, signed: true, digest: false })
+  const { s, update, toast } = useStore()
+  const on = { ...NOTE_DEFAULT, ...(s.prefs?.notify ?? {}) }
+  const setOn = (fn: (p: Record<string, boolean>) => Record<string, boolean>) => update(x => E.setPref(x, 'notify', fn({ ...NOTE_DEFAULT, ...(x.prefs?.notify ?? {}) })))
   return (
     <Card>
       <CardHead title={<span className="flex flex-wrap items-center gap-2">Notifications <SourceTag src="Common practice" /></span>} sub="Emails and bell alerts you get. Saved for you only." icon={Bell} tone="amber" />

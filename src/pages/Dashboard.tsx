@@ -95,7 +95,7 @@ export function Dashboard() {
 
   // 1.2 setup checklist
   const setup = [
-    { label: 'Company brand page', done: !!(s.company.banner && s.company.website), to: 'org' },
+    { label: 'Company brand page', done: !!s.company.brandSavedAt, to: 'org' },
     { label: 'Add your team', done: s.members.length > 1, to: 'users' },
     { label: 'Post your first role', done: s.roles.length > 0, to: 'roles' },
     { label: 'Invite colleges', done: s.drives.length > 0, to: 'roles' },

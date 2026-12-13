@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, BellRing, CalendarCheck, CheckCircle2, Clock, Lock, MapPin, MessageSquare, Pencil, School, Send, Target, Users, XCircle } from 'lucide-react'
+import { ArrowLeft, BellRing, CalendarCheck, CheckCircle2, Clock, Lock, MapPin, PauseCircle, PlayCircle, MessageSquare, Pencil, School, Send, Target, Users, XCircle } from 'lucide-react'
 import { useStore, go } from '../store'
 import * as E from '../logic/engine'
 import { collegeStats } from '../logic/match'
@@ -45,7 +45,9 @@ export function DriveDetails({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {pending && <Button variant="danger" icon={XCircle} onClick={() => update(x => E.withdrawDrive(x, d.id), 'Invite withdrawn. The TPO was told')}>Withdraw</Button>}
-          {d.status === 'live' && <Button variant="secondary" icon={Lock} onClick={() => setClosing(true)}>Close drive</Button>}
+          {d.status === 'live' && <Button variant="secondary" icon={PauseCircle} title="Stops new applications for now. Students already in process carry on." onClick={() => update(x => E.pauseDrive(x, d.id), `Drive paused. New applications stop. ${c.tpo.name} was told`)}>Pause drive</Button>}
+          {d.status === 'paused' && <Button variant="secondary" icon={PlayCircle} onClick={() => update(x => E.pauseDrive(x, d.id), `Drive open again. ${c.tpo.name} was told`)}>Resume drive</Button>}
+          {(d.status === 'live' || d.status === 'paused') && <Button variant="secondary" icon={Lock} onClick={() => setClosing(true)}>Close drive</Button>}
           <Button icon={Users} onClick={() => go(`college-${c.id}`)} className="h-10 px-5 text-sm">Open students ({st.eligible} fit)</Button>
         </div>
       </div>

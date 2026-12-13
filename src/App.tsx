@@ -12,10 +12,12 @@ import { Ats } from './pages/Ats'
 import { Users } from './pages/Users'
 import { Org } from './pages/Org'
 import { MyInterviews } from './pages/MyInterviews'
+import { SignIn } from './pages/SignIn'
 
 export function App() {
   const [route, arg] = useRoute()
   const { s } = useStore()
+  if (s.signedOut) return <SignIn />
   // A panelist only ever sees My interviews, even if they type an HR address.
   const page = me(s).role === 'panelist' ? 'my' : route
   const view = (() => {
