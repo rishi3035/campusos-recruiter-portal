@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIVI Assessment OS demo</title>
+<meta name="claude:search" content="A clickable demo of AIVI Assessment OS, a proctored hiring assessment platform, styled like the Campus OS dashboard: white sidebar, blue accents, rounded cards. Dashboard overview with tests, candidates and flags per course for BTech, MBA, BBA, LLB, B.Pharma, B.Arch and B.Des, HR builds a test from a job description, candidate takes it with tab-switch tracking and coding in several languages, then results and a final report with skill and trust scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F6F8FC;--ink:#0f172a;--txt:#1e293b;--mut:#64748b;--line:#e2e8f0;--line2:#f1f5f9;--soft:#f8fafc;--blue:#2563eb;--blue7:#1d4ed8;--blue50:#eff6ff;--blue1:#dbeafe;--red:#dc2626;--ok:#059669;--warn:#d97706}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
+/* shell */
+.shell{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:40}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px 12px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--ink);letter-spacing:-.01em}
+.logo b{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:11px}
+.logo span{color:var(--blue)}
+.pillv{border-radius:999px;background:#ede9fe;color:#6d28d9;font-size:11px;font-weight:600;padding:2px 10px}
+.org{margin:0 12px 8px;display:flex;gap:12px;align-items:center;border-radius:16px;background:var(--blue50);padding:12px}
+.org>i{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;flex:none}
+.org p{margin:0;font-size:13px;font-weight:600;color:var(--blue7);line-height:1.3}.org small{display:block;font-size:11px;color:var(--mut)}
+.navs{flex:1;overflow-y:auto;padding:0 12px 16px}
+.grp{font-size:11px;font-weight:600;color:var(--blue);padding:14px 10px 6px;margin:0}
+.nav{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:12px;font-size:13px;font-weight:500;color:#475569;cursor:pointer;text-align:left;margin-bottom:2px;min-height:38px}
+.nav:hover{background:var(--soft);color:var(--ink)}
+.nav[aria-current=true]{background:var(--blue50);color:var(--blue7)}
+.nav .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .n{min-width:20px;height:20px;border-radius:999px;background:var(--blue1);color:var(--blue7);font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.nav .n.r{background:#fee2e2;color:#b91c1c}
+.nav .num{width:20px;height:20px;border-radius:50%;background:var(--line2);color:#475569;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.nav[aria-current=true] .num{background:var(--blue);color:#fff}
+.me{border-top:1px solid var(--line);padding:12px}
+.me>div{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:10px}
+.me p{margin:0;font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}.me small{display:block;font-size:11px;color:var(--mut)}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:10px;font-weight:700;flex:none}
+.av0{background:#dbeafe;color:#1d4ed8}.av1{background:#d1fae5;color:#047857}.av2{background:#ede9fe;color:#6d28d9}.av3{background:#fef3c7;color:#b45309}.av4{background:#ffe4e6;color:#be123c}.av5{background:#e0f2fe;color:#0369a1}
+.scrim{display:none}
+.mainwrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px clamp(16px,3vw,32px) 0}
+.picker{display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 4px 0 12px;box-shadow:0 1px 2px rgba(15,23,42,.05);color:var(--blue)}
+.picker span{font-size:12px;font-weight:500;color:var(--mut)}
+.picker select{border:0;height:34px;font-weight:600;font-size:13px;color:var(--ink);box-shadow:none;background:transparent;padding:0 4px;max-width:18rem}
+.dpdp{display:inline-flex;gap:6px;align-items:center;border-radius:999px;background:#ecfdf5;color:#047857;font-size:11px;font-weight:600;padding:7px 12px}
+.iconbtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:#475569;position:relative;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.iconbtn:hover{color:var(--ink)}
+.iconbtn .dot{position:absolute;top:7px;right:8px;min-width:8px;height:8px;border-radius:50%;background:#ef4444}
+.menu-btn{display:none}
+.spacer{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:1023px){
+ .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 20px 40px rgba(15,23,42,.2)}
+ .side.open{transform:none}
+ .scrim.open{display:block;position:fixed;inset:0;background:rgba(15,23,42,.3);z-index:39}
+ .menu-btn{display:grid}
+}
+@media(max-width:700px){.dpdp{display:none}}
+main{max-width:1400px;width:100%;margin:0 auto;padding:24px clamp(16px,3vw,32px) 40px;flex:1}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin:0 clamp(16px,3vw,32px);padding:18px 0;font-size:11px;color:#94a3b8}
+/* type */
+h2{font-size:24px;line-height:1.25;margin:0 0 4px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+h3{font-size:15px;margin:0 0 12px;font-weight:600;color:var(--ink)}
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.phead p.sub2{margin:4px 0 0;color:var(--mut);max-width:62rem}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 4px}
+.dotchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--blue50);color:var(--blue7);font-size:11px;font-weight:600;padding:3px 10px;vertical-align:middle}
+.dotchip::before{content:'';width:6px;height:6px;border-radius:50%;background:#3b82f6}
+.dotchip.g{background:#ecfdf5;color:#047857}.dotchip.g::before{background:#10b981}
+.dotchip.a{background:#fffbeb;color:#b45309}.dotchip.a::before{background:#f59e0b}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.mut{color:var(--mut)}.small{font-size:13px}.red{color:var(--red)}
+/* cards */
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.chead{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.chead h3{margin:0}.chead p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.ic{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;flex:none}
+.ic.round{border-radius:50%}
+.tb{background:#eff6ff;color:#2563eb}.tg{background:#ecfdf5;color:#059669}.ta{background:#fffbeb;color:#d97706}.tv{background:#f5f3ff;color:#7c3aed}.tr{background:#fff1f2;color:#e11d48}.tt{background:#f0fdfa;color:#0d9488}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.08);text-decoration:none}
+.btn:hover{background:var(--blue7)}
+.btn.ghost{background:#fff;color:#334155;box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.dark{background:var(--ink)}.btn.dark:hover{background:#1e293b}
+.btn.danger{background:#fff;color:#dc2626;box-shadow:inset 0 0 0 1px #fecaca}.btn.danger:hover{background:#fef2f2}
+.btn.ok{background:#059669}.btn.ok:hover{background:#047857}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12px}
+.btn.white{background:#fff;color:var(--blue7)}.btn.white:hover{background:var(--blue50)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:0;cursor:pointer;font-weight:600;color:var(--ink);text-align:left;display:inline-flex;align-items:center;gap:10px;min-height:32px}
+.linkbtn:hover{color:var(--blue)}
+/* tables */
+.tbl{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+th{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+/* pills */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--blue50);color:var(--blue7);box-shadow:inset 0 0 0 1px #bfdbfe;white-space:nowrap}
+.t-ok{color:var(--ok)}.t-rev{color:var(--warn)}.t-bad{color:var(--red)}
+.tag.t-ok{background:#ecfdf5;color:#047857;box-shadow:inset 0 0 0 1px #a7f3d0}
+.tag.t-rev{background:#fffbeb;color:#b45309;box-shadow:inset 0 0 0 1px #fde68a}
+.tag.t-bad{background:#fef2f2;color:#b91c1c;box-shadow:inset 0 0 0 1px #fecaca}
+.tag.slate{background:#f1f5f9;color:#475569;box-shadow:inset 0 0 0 1px var(--line)}
+/* test */
+.layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.layout>section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+@media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside.proc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;align-self:start;position:sticky;top:16px}
+@media(max-width:1100px){aside.proc{position:static}}
+.big{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
+.bar{height:8px;background:var(--line2);position:relative;border-radius:999px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:999px}
+.bar i.r{background:#f59e0b}.bar i.g{background:#10b981}.bar i.x{background:#ef4444}
+.q{padding:16px 0;border-bottom:1px solid var(--line2)}
+.q:last-of-type{border-bottom:0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:12px;cursor:pointer;min-height:44px;background:#fff}
+.opt:hover{border-color:#bfdbfe}
+.opt:has(input:checked){border-color:#93c5fd;background:var(--blue50)}
+.opt input{width:18px;height:18px;margin-top:2px;accent-color:var(--blue);flex:none}
+textarea{width:100%;border:1px solid var(--line);background:#fff;padding:12px;font-size:14px;border-radius:12px;margin-top:6px}
+textarea.code{font:13px/1.55 'JetBrains Mono',ui-monospace,monospace;min-height:260px;tab-size:4;white-space:pre;background:#0f172a;color:#e2e8f0;border-color:#0f172a}
+select{min-height:38px;border:1px solid var(--line);background:#fff;padding:0 10px;border-radius:10px;font-size:13px}
+textarea:focus,select:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px var(--blue1)}
+.ev{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px;align-items:start}
+.ev:last-child{border-bottom:0}
+.sev{font-weight:700;font-size:10px;border-radius:999px;padding:2px 8px;justify-self:start;text-transform:uppercase;letter-spacing:.03em}
+.sev.High{background:#fef2f2;color:#b91c1c}.sev.Medium{background:#fffbeb;color:#b45309}.sev.Low{background:#f1f5f9;color:#475569}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.steps span{padding:5px 12px;font-size:12px;font-weight:600;border-radius:999px;background:#fff;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.steps span.on{background:var(--blue);color:#fff;box-shadow:none}.steps span.done{background:var(--blue50);color:var(--blue7);box-shadow:none}
+.timer{font:600 18px 'JetBrains Mono',monospace;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:4px 12px;color:var(--ink)}
+.toast{position:fixed;right:16px;bottom:16px;max-width:360px;background:#fff;color:#334155;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:500;z-index:60;box-shadow:0 12px 32px rgba(15,23,42,.16)}
+.toast.warn{border-left-color:#dc2626}
+.tests td{font:12px/1.4 'JetBrains Mono',monospace}
+.kpis{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin:0 0 20px}
+.kpis>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpi{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.kpi p{margin:0}.kpi .lb{font-size:12px;font-weight:500;color:var(--mut)}.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-top:4px;line-height:1.2}.kpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+label.rad{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;border:1px solid var(--line);border-radius:12px;margin:6px 0}
+label.rad:has(input:checked){border-color:#93c5fd;background:var(--blue50)}
+label.rad input{width:18px;height:18px;accent-color:var(--blue);flex:none;margin-top:2px}
+/* dashboard */
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:20px}
+.hero .t{font-size:17px;font-weight:700;margin:0}.hero .d{margin:4px 0 0;font-size:13px;color:#dbeafe}
+.hero .ic{background:rgba(255,255,255,.16);color:#fff}
+.dgrid{display:grid;gap:20px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+@media(max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.stack2>*+*{margin-top:20px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line2);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer}
+.alert:last-child{border-bottom:0}.alert:hover .an{color:var(--blue)}
+.alert .an{font-weight:600;color:var(--ink);font-size:13px}.alert .ad{font-size:12px;color:var(--mut)}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:12px;margin:8px 0}
+.how{counter-reset:h;list-style:none;margin:0;padding:0}
+.how li{display:flex;gap:12px;font-size:13px;margin:10px 0}
+.how li::before{counter-increment:h;content:counter(h);width:24px;height:24px;border-radius:50%;background:var(--blue50);color:var(--blue7);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){table{font-size:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line2)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:11px;font-weight:600;text-transform:uppercase}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side" aria-label="Main menu"></aside>
+<div class="scrim" id="scrim" data-act="closenav"></div>
+<div class="mainwrap">
+<header class="top" id="top"></header>
+<main id="app"><p>Loading the demo…</p></main>
+<footer><span>AIVI Assessment OS · Proctored hiring assessments · Google Cloud Mumbai (asia-south1)</span><span>© 2026 AIVI Intelligence Private Limited · Demo data only · Hiring company R Systems International is made up</span></footer>
+</div>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+{
+/* ---------- sample data ---------- */
+const COURSES = {
+btech:{name:'BTech',role:'Software Engineer Trainee',degree:'BTech / BE (CS, IT, ECE)',
+ jd:'R Systems International is hiring Software Engineer Trainees for its Noida office. You will build and test backend services in Java or Python, write SQL for reporting, and fix bugs with senior engineers. Must know data structures, OOP, DBMS basics and one programming language. 2025 or 2026 pass-outs, 60% throughout.',
+ skills:['Data structures','Problem solving','SQL','OOP','Java or Python','DBMS','Operating systems'],
+ rounds:[
+  {type:'mcq',title:'Aptitude',full:20,mins:20,qs:[
+   ['A train 150 m long passes a pole in 15 s. What is its speed in km/h?',['30','36','45','54'],1],
+   ['Find the next number: 2, 6, 12, 20, 30, ?',['40','42','44','48'],1],
+   ['All coders drink tea. Some tea drinkers are runners. Which is certain?',['Some coders are runners','All runners are coders','No coder is a runner','None of these is certain'],3]]},
+  {type:'mcq',title:'Technical MCQ',full:20,mins:20,qs:[
+   ['Time complexity of binary search on n sorted items?',['O(n)','O(log n)','O(n log n)','O(1)'],1],
+   ['Which SQL clause filters groups after GROUP BY?',['WHERE','HAVING','ORDER BY','LIMIT'],1],
+   ['Processes that each hold a resource and wait for one another forever are in:',['Starvation','Deadlock','Thrashing','Paging'],1]]},
+  {type:'code',title:'Coding and SQL',full:3,mins:60,qs:['twosum','longest','sql']}]},
+mba:{name:'MBA',role:'Business Analyst',degree:'MBA / PGDM',
+ jd:'R Systems International needs a Business Analyst for its consumer-tech client team in Gurugram. You will size problems, read sales and funnel data, write short recommendation notes and present them to managers. Strong Excel, clear English and structured thinking matter more than tools.',
+ skills:['Structured thinking','Data interpretation','Business communication','Excel','Market sizing'],
+ rounds:[
+  {type:'mcq',title:'Aptitude',full:20,mins:20,qs:[
+   ['Revenue grew from ₹80 L to ₹100 L. What is the growth?',['20%','25%','22.5%','80%'],1],
+   ['A works twice as fast as B. Together they finish a job in 12 days. A alone takes:',['18 days','24 days','36 days','16 days'],0],
+   ['Next number: 3, 9, 27, 81, ?',['162','243','324','121'],1]]},
+  {type:'mcq',title:'Data interpretation',full:12,mins:15,qs:[
+   ['Quarterly sales: Q1 ₹40 L, Q2 ₹50 L, Q3 ₹45 L, Q4 ₹65 L. Which quarter grew most over the one before?',['Q2','Q3','Q4','Q1'],2],
+   ['Same data. What is the average quarterly sale?',['₹50 L','₹50.5 L','₹51 L','₹52 L'],0],
+   ['Same data. What was the change from Q2 to Q3?',['-10%','+10%','-5%','-15%'],0]]},
+  {type:'case',title:'Case study',mins:25,prompt:'A D2C snack brand raised prices by 12%. In two quarters, repeat purchase fell from 38% to 29%. Diagnose the drop and propose 3 actions, each with one metric to track.',
+   sample:'Diagnosis: the 12% rise likely pushed price-sensitive repeat buyers to cheaper rivals; I would split repeat rate by pack size and city tier to confirm. 1) Launch a smaller pack at the old price point; track repeat rate of that pack. 2) Subscription with 8% off for monthly orders; track subscriber count and churn. 3) Win-back offer to lapsed buyers from the last 90 days; track reactivation rate. I would test each in two cities first.',
+   rubric:[['Problem diagnosis',8],['Use of data',7],['Actions and metrics',8],['Clarity',8]]},
+  {type:'speak',title:'English speaking',mins:5,prompt:'In 2 minutes: tell us about a time you used data to change a decision.',
+   transcript:'In my summer internship at a fintech, the team wanted to add a referral bonus. I pulled six months of sign-up data and saw that most drop-offs happened at KYC, not at the top of the funnel. I shared a one-page note, we fixed the KYC screen first, and completed sign-ups rose about 18% in a month.',
+   rubric:[['Fluency',8],['Grammar',8],['Clarity',9],['Pronunciation',7]]}]},
+bba:{name:'BBA',role:'Sales and Operations Executive',degree:'BBA / BMS / BCom',
+ jd:'R Systems International is hiring Sales and Operations Executives for its retail-tech team in Delhi NCR. You will meet store owners, explain our billing software, track orders and solve customer issues. Good spoken English and Hindi, comfort with numbers and a field-ready attitude. No coding needed.',
+ skills:['Communication','Numerical ability','Customer handling','Basic Excel','Field sales'],
+ rounds:[
+  {type:'mcq',title:'Aptitude',full:25,mins:25,qs:[
+   ['Cost price ₹400, sold at ₹460. Profit percent?',['12%','15%','60%','13%'],1],
+   ['Pick the odd one out: Apple, Mango, Carrot, Banana',['Apple','Mango','Carrot','Banana'],2],
+   ['If MONDAY is coded NPOEBZ, how is FRIDAY coded?',['GSJEBZ','GSJEAZ','HSJEBZ','GRJEBZ'],0]]},
+  {type:'case',title:'Case study',mins:20,prompt:'A retail store has high weekend footfall, but only 9% of visitors buy. Suggest 3 low-cost steps to raise this, and how you would check each one worked.',
+   sample:'1) Put two staff at the entrance on weekends to greet and guide visitors to offers; check conversion on the next two weekends. 2) Move best-selling items to the front with clear price tags; compare sales of those items week on week. 3) Add a quick UPI counter so people do not leave a long queue; track how many walk out of the billing line.',
+   rubric:[['Understanding',8],['Practical steps',8],['Measurement',6],['Clarity',8]]},
+  {type:'speak',title:'English speaking',mins:5,prompt:'Pitch a product of your choice to a store owner in 90 seconds.',
+   transcript:'Good afternoon sir. Many shop owners lose time making bills by hand at rush hour. Our billing app works on your phone, prints a GST bill in ten seconds and shows today\'s sales every evening. It costs less than one cup of tea a day. Can I show you a two-minute demo with your own items?',
+   rubric:[['Fluency',8],['Grammar',7],['Persuasion',8],['Pronunciation',8]]}]},
+llb:{name:'LLB',role:'Junior Associate, Corporate',degree:'LLB / BA LLB / BBA LLB',
+ jd:'R Systems International\'s legal team needs a Junior Associate for contracts and compliance. You will review vendor and client contracts, research case law, and draft short notes and clauses for managers. Strong legal reasoning, clear writing and attention to detail are a must.',
+ skills:['Legal reasoning','Contract law','Legal research','Drafting','Attention to detail'],
+ rounds:[
+  {type:'mcq',title:'Legal reasoning',full:20,mins:25,qs:[
+   ['Principle: a contract with a minor is void. A, aged 17, signs a loan agreement with B. Is it enforceable against A?',['Yes','No, it is void','Yes, if A\'s parent agrees','Only for half the amount'],1],
+   ['Principle: acceptance must be communicated to the offeror. X decides in her mind to accept Y\'s offer but tells no one. Is there a contract?',['Yes','No','Only if Y guesses','Only if it is in writing'],1],
+   ['Under the Indian Contract Act, 1872, an agreement without consideration is, as a rule:',['Valid','Void','Voidable','Illegal'],1]]},
+  {type:'case',title:'Case brief',mins:25,prompt:'A startup\'s vendor delivered 60 days late. The contract has liquidated damages of 1% of contract value per week of delay, capped at 10%. Write a short brief: issue, rule, application, conclusion.',
+   sample:'Issue: can the startup recover damages for the 60-day delay, and how much? Rule: under Section 74 of the Indian Contract Act, a party may claim reasonable compensation up to the stated sum for breach. Application: 60 days is about 8.5 weeks, so 1% per week gives 8.5%, which is under the 10% cap; the startup should show some loss but need not prove the exact amount. Conclusion: claim up to 8.5% of contract value, backed by notice and delivery records.',
+   rubric:[['Issue spotting',9],['Rule',8],['Application',8],['Writing',8]]},
+  {type:'case',title:'Clause drafting',mins:15,prompt:'Rewrite this clause in plain English: "Notwithstanding anything contained hereinabove, the Vendor shall forthwith indemnify and hold harmless the Company against any and all losses howsoever arising."',
+   sample:'Despite anything earlier in this agreement, the Vendor must promptly pay the Company for any loss the Company suffers, whatever the cause, and protect the Company from claims about those losses.',
+   rubric:[['Accuracy',8],['Plain language',9],['Completeness',7]]}]},
+pharma:{name:'B.Pharma',role:'QC Chemist Trainee',degree:'B.Pharma / M.Pharma',
+ jd:'R Systems International\'s life-sciences client needs QC Chemist Trainees for a tablet plant in Baddi. You will run assays and dissolution tests, maintain HPLC and UV logs, and follow GMP and SOPs. Freshers with good lab basics and clean documentation habits are welcome.',
+ skills:['Pharmaceutical analysis','HPLC and UV','Dissolution','GMP and SOP','Documentation'],
+ rounds:[
+  {type:'mcq',title:'Aptitude',full:15,mins:15,qs:[
+   ['10 mL of a 1 M solution is diluted to 100 mL. New concentration?',['0.1 M','1 M','0.01 M','10 M'],0],
+   ['Next number: 1, 4, 9, 16, ?',['20','25','36','24'],1],
+   ['A batch of 2,000 tablets has a 0.5% reject rate. How many rejects?',['1','10','100','5'],1]]},
+  {type:'mcq',title:'Pharma technical',full:20,mins:20,qs:[
+   ['In HPLC, the time a compound takes to reach the detector is the:',['Retention time','Run time','Dead volume','Resolution'],0],
+   ['Dissolution testing mainly checks:',['Tablet hardness','Rate of drug release','Microbial count','Colour'],1],
+   ['GMP stands for:',['Good Manufacturing Practice','General Medical Protocol','Good Medicine Production','Global Manufacturing Policy'],0]]},
+  {type:'case',title:'Situation test',mins:15,prompt:'Your HPLC assay result is 92% against a limit of 95% to 105%. Write what you do next, step by step, as per SOP.',
+   sample:'1) Do not discard anything; record the result as out of specification. 2) Inform my QC supervisor right away. 3) Start a phase 1 lab check: calculations, standard and sample preparation, system suitability, column and instrument logs. 4) If a clear lab error is found, document it and retest under supervision. 5) If not, escalate to a full OOS investigation with QA before any batch decision.',
+   rubric:[['Correct steps',9],['GMP awareness',9],['Documentation',8],['Clarity',8]]}]},
+arch:{name:'B.Arch',role:'Junior Architect',degree:'B.Arch',
+ jd:'R Systems International\'s real-estate client is hiring Junior Architects in Pune. You will prepare working drawings, coordinate with consultants, check designs against building rules and support site visits. AutoCAD and Revit basics, a good eye for daylight and materials, and a portfolio are expected.',
+ skills:['Spatial reasoning','Building codes','Materials','Design thinking','Drawing'],
+ rounds:[
+  {type:'mcq',title:'Spatial aptitude',full:15,mins:15,qs:[
+   ['A cube painted on all faces is cut into 27 equal cubes. How many have exactly two painted faces?',['8','12','6','1'],1],
+   ['At a scale of 1:100, a wall drawn 4.5 cm long is how long on site?',['45 cm','4.5 m','45 m','0.45 m'],1],
+   ['Which letter is the mirror image of "b"?',['d','p','q','b'],0]]},
+  {type:'mcq',title:'Technical MCQ',full:15,mins:15,qs:[
+   ['Fly ash bricks mainly help reduce:',['Embodied energy and topsoil use','Load-bearing strength','Water resistance','Fire rating'],0],
+   ['India\'s National Building Code is published by:',['BIS','CPWD','NITI Aayog','RERA'],0],
+   ['In India, a north-facing window mostly gives:',['Steady diffused daylight','Harsh afternoon sun','No light','Only morning sun'],0]]},
+  {type:'case',title:'Design brief',mins:30,prompt:'Plan a 20 m × 12 m single-storey community library for a Tier 2 town. Describe zoning, daylight, ventilation and one sustainable choice.',
+   sample:'Zoning: entry and issue desk at the south-east corner, children\'s corner near the entry, quiet reading along the north wall, stacks in the middle, toilets and store at the west. Daylight: long north wall with tall windows and two skylights over the reading area. Ventilation: cross-ventilation with jaalis on the south wall and high vents on the north. Sustainable choice: fly ash brick walls with lime plaster and a rainwater tank under the forecourt.',
+   rubric:[['Zoning',8],['Climate response',9],['Sustainability',8],['Communication',7]]}]},
+des:{name:'B.Des',role:'UI/UX Designer',degree:'B.Des / M.Des',
+ jd:'R Systems International needs a UI/UX Designer for a food-delivery client app. You will map user flows, design screens in Figma, run quick usability tests and hand off specs to developers. A portfolio with real problems solved matters more than visual polish alone.',
+ skills:['Visual design','Interaction design','Usability','Accessibility','Figma'],
+ rounds:[
+  {type:'mcq',title:'Aptitude',full:15,mins:15,qs:[
+   ['Pattern: circle, square, triangle, circle, square, ?',['Triangle','Circle','Square','Pentagon'],0],
+   ['A 1200 px layout has 12 columns and 11 gutters of 24 px. Column width?',['78 px','100 px','76 px','80 px'],0],
+   ['Which pair has the highest contrast?',['Black on white','Grey on white','Yellow on white','Light blue on white'],0]]},
+  {type:'mcq',title:'Design MCQ',full:15,mins:15,qs:[
+   ['Fitts\'s law says a target is quicker to hit when it is:',['Larger and closer','Smaller','Red','Animated'],0],
+   ['WCAG AA minimum contrast for normal body text is:',['3:1','4.5:1','7:1','2:1'],1],
+   ['About how many test users find most usability problems in one round?',['1','5','50','500'],1]]},
+  {type:'case',title:'Design critique',mins:25,prompt:'A food-delivery checkout has 6 steps, and 40% of users drop at the address step. Critique the flow and propose a redesign in 5 points.',
+   sample:'1) Six steps is too many; merge cart review and payment into one screen. 2) Detect location and pre-fill the address, with a map pin to adjust. 3) Save addresses with labels like Home and Office. 4) Ask only for the fields the rider needs; move landmark to optional. 5) Show the delivery time and total on every step so users know what they are committing to. I would test the new flow with 5 users before release.',
+   rubric:[['Problem framing',8],['Solutions',9],['User focus',8],['Clarity',8]]}]}
+};
+
+const CODE = {
+twosum:{title:'Two sum',fn:{javascript:'twoSum',python:'two_sum',typescript:'twoSum',java:'twoSum',cpp:'twoSum',c:'twoSum'},
+ text:'Given an array of integers and a target, return the indices of the two numbers that add up to the target. Exactly one answer exists.',
+ tests:[{in:[[2,7,11,15],9],out:[0,1]},{in:[[3,2,4],6],out:[1,2]},{in:[[3,3],6],out:[0,1]},{in:[[-1,-2,-3,-4,-5],-8],out:[2,4],hidden:true}],
+ src:{
+python:`def two_sum(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target - n], i]
+        seen[n] = i
+    return []`,
+javascript:`function twoSum(nums, target) {
+  const seen = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    if (seen.has(target - nums[i])) return [seen.get(target - nums[i]), i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}`,
+typescript:`function twoSum(nums: number[], target: number): number[] {
+  const seen = new Map<number, number>();
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need)!, i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}`,
+java:`import java.util.*;
+
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            if (seen.containsKey(target - nums[i]))
+                return new int[]{seen.get(target - nums[i]), i};
+            seen.put(nums[i], i);
+        }
+        return new int[]{};
+    }
+}`,
+cpp:`#include <vector>
+#include <unordered_map>
+using namespace std;
+
+vector<int> twoSum(vector<int>& nums, int target) {
+    unordered_map<int, int> seen;
+    for (int i = 0; i < (int)nums.size(); i++) {
+        if (seen.count(target - nums[i])) return {seen[target - nums[i]], i};
+        seen[nums[i]] = i;
+    }
+    return {};
+}`,
+c:`#include <stdlib.h>
+
+int* twoSum(int* nums, int n, int target, int* outSize) {
+    int* res = malloc(2 * sizeof(int));
+    *outSize = 2;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if (nums[i] + nums[j] == target) { res[0] = i; res[1] = j; return res; }
+    *outSize = 0;
+    return res;
+}`}},
+longest:{title:'Longest substring without repeats',fn:{javascript:'longestUnique',python:'longest_unique',typescript:'longestUnique',java:'longestUnique',cpp:'longestUnique',c:'longestUnique'},
+ text:'Return the length of the longest part of a string that has no repeated character.',
+ tests:[{in:['abcabcbb'],out:3},{in:['bbbbb'],out:1},{in:['pwwkew'],out:3},{in:[''],out:0},{in:['dvdf'],out:3,hidden:true}],
+ src:{
+python:`def longest_unique(s):
+    last, start, best = {}, 0, 0
+    for i, ch in enumerate(s):
+        if ch in last and last[ch] >= start:
+            start = last[ch] + 1
+        last[ch] = i
+        best = max(best, i - start + 1)
+    return best`,
+javascript:`function longestUnique(s) {
+  const last = new Map();
+  let start = 0, best = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (last.has(s[i]) && last.get(s[i]) >= start) start = last.get(s[i]) + 1;
+    last.set(s[i], i);
+    best = Math.max(best, i - start + 1);
+  }
+  return best;
+}`,
+typescript:`function longestUnique(s: string): number {
+  const last = new Map<string, number>();
+  let start = 0, best = 0;
+  for (let i = 0; i < s.length; i++) {
+    const seen = last.get(s[i]);
+    if (seen !== undefined && seen >= start) start = seen + 1;
+    last.set(s[i], i);
+    best = Math.max(best, i - start + 1);
+  }
+  return best;
+}`,
+java:`import java.util.*;
+
+class Solution {
+    public int longestUnique(String s) {
+        Map<Character, Integer> last = new HashMap<>();
+        int start = 0, best = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (last.containsKey(ch) && last.get(ch) >= start) start = last.get(ch) + 1;
+            last.put(ch, i);
+            best = Math.max(best, i - start + 1);
+        }
+        return best;
+    }
+}`,
+cpp:`#include <string>
+#include <unordered_map>
+#include <algorithm>
+using namespace std;
+
+int longestUnique(const string& s) {
+    unordered_map<char, int> last;
+    int start = 0, best = 0;
+    for (int i = 0; i < (int)s.size(); i++) {
+        if (last.count(s[i]) && last[s[i]] >= start) start = last[s[i]] + 1;
+        last[s[i]] = i;
+        best = max(best, i - start + 1);
+    }
+    return best;
+}`,
+c:`#include <string.h>
+
+int longestUnique(const char* s) {
+    int last[256], start = 0, best = 0;
+    for (int k = 0; k < 256; k++) last[k] = -1;
+    for (int i = 0; s[i]; i++) {
+        unsigned char ch = s[i];
+        if (last[ch] >= start) start = last[ch] + 1;
+        last[ch] = i;
+        if (i - start + 1 > best) best = i - start + 1;
+    }
+    return best;
+}`}},
+sql:{title:'SQL: above department average',sqlOnly:true,
+ text:'Table employees(id, name, dept, salary). List the names of employees who earn more than the average salary of their own department, sorted by name.',
+ table:[['1','Asha','Sales','52000'],['2','Ravi','Sales','61000'],['3','Meera','Tech','90000'],['4','Kabir','Tech','70000'],['5','Neha','Tech','95000'],['6','Arjun','HR','48000']],
+ expect:['Meera','Neha','Ravi'],
+ src:{sql:`SELECT e.name
+FROM employees e
+WHERE e.salary > (
+  SELECT AVG(salary) FROM employees
+  WHERE dept = e.dept
+)
+ORDER BY e.name;`}}
+};
+const LANGS = {python:'Python 3',javascript:'JavaScript',typescript:'TypeScript',java:'Java 17',cpp:'C++ 17',c:'C',sql:'SQL (PostgreSQL)'};
+
+/* sample candidates: [name, round scores %, events [type, seconds away or 0, round index]] */
+const PEOPLE = {
+btech:[['Aarav Mehta',[85,90,92],[]],['Ishita Rao',[70,65,58],[['tab',95,2],['look',0,2]]],['Rohan Gupta',[90,80,40],[['phone',0,2],['twoface',0,2],['paste',0,2],['tab',240,2]]],['Sneha Iyer',[65,75,75],[['blur',0,0]]]],
+mba:[['Kavya Nair',[80,85,82,78],[]],['Arjun Bhatia',[75,70,64,80],[['tab',40,2]]],['Pooja Saxena',[60,55,70,85],[['look',0,1],['fs',0,2]]],['Vikram Sethi',[90,85,50,60],[['noface',0,2],['tab',300,2],['screen',0,0]]]],
+bba:[['Simran Kaur',[76,82,84],[]],['Aditya Verma',[68,70,79],[['tab',30,0]]],['Riya Malhotra',[84,60,72],[['look',0,1],['paste',0,1]]],['Karan Joshi',[52,55,61],[['twoface',0,2],['tab',150,1]]]],
+llb:[['Ananya Desai',[85,82,80],[]],['Siddharth Rao',[70,74,68],[['tab',60,1]]],['Meher Khan',[78,58,62],[['look',0,1],['look',0,2]]],['Devansh Pillai',[90,40,45],[['phone',0,1],['tab',420,1],['paste',0,2]]]],
+pharma:[['Nikita Sharma',[80,85,86],[]],['Rahul Yadav',[72,68,70],[['blur',0,1]]],['Tanvi Kulkarni',[65,80,60],[['tab',75,2],['look',0,2]]],['Manish Tiwari',[55,50,45],[['noface',0,1],['twoface',0,2]]]],
+arch:[['Aisha Qureshi',[82,78,84],[]],['Varun Chopra',[74,70,66],[['tab',45,2]]],['Prerna Jain',[90,64,58],[['look',0,2],['fs',0,2]]],['Harsh Agarwal',[60,62,48],[['phone',0,1],['tab',200,2]]]],
+des:[['Zoya Siddiqui',[84,88,86],[]],['Aryan Kapoor',[72,74,78],[['blur',0,2]]],['Tara Menon',[78,70,60],[['tab',90,2],['look',0,2]]],['Nikhil Bansal',[66,58,52],[['twoface',0,2],['paste',0,2],['tab',180,2]]]]
+};
+
+const EVT = {
+ tab:{sev:'High',txt:s=>`Left the test tab for ${dur(s)}`},
+ blur:{sev:'Low',txt:()=>'Test window lost focus for a few seconds'},
+ fs:{sev:'Medium',txt:()=>'Exited fullscreen'},
+ paste:{sev:'Medium',txt:()=>'Tried to paste text (blocked)'},
+ noface:{sev:'High',txt:()=>'No face in camera for 20 s'},
+ twoface:{sev:'High',txt:()=>'Two faces in camera'},
+ phone:{sev:'High',txt:()=>'Phone seen in camera'},
+ look:{sev:'Medium',txt:()=>'Looked away from the screen for 10 s'},
+ screen:{sev:'High',txt:()=>'Second screen connected'}
+};
+const PEN = {High:12,Medium:5,Low:2};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const ICON = {
+ dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+ file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
+ laptop:'<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+ check:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>',
+ cap:'<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ menu:'<path d="M4 12h16M4 6h16M4 18h16"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ building:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ code:'<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>'
+};
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const av = n => `<span class="av av${[...n].reduce((a,ch)=>a+ch.charCodeAt(0),0)%6}" aria-hidden="true">${n.replace(/\(.*\)/,'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>`;
+const ph = (eyebrow, title, sub, right) => `<div class="phead"><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2>${sub?`<p class="sub2">${sub}</p>`:''}</div>${right?`<div class="row">${right}</div>`:''}</div>`;
+const chead = (icon, tone, title, sub) => `<div class="chead"><span class="ic ${tone}">${ic(icon)}</span><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></div>`;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dur = s => s >= 60 ? `${Math.floor(s/60)} min ${s%60} s` : `${s} s`;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const avg = a => a.length ? Math.round(a.reduce((x,y)=>x+y,0)/a.length) : 0;
+const trustOf = evs => clamp(100 - evs.reduce((t,e)=>t + PEN[EVT[e.type].sev] + (e.type==='tab' ? Math.min(10, Math.floor((e.secs||0)/30)) : 0), 0), 0, 100);
+const label = t => t >= 80 ? ['Clean','t-ok'] : t >= 50 ? ['Review','t-rev'] : ['High risk','t-bad'];
+const clock = ms => { const s = Math.max(0, Math.round(ms/1000)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.className='toast'+(/alert|Strike|blocked|Add a reason/i.test(msg)?' warn':''); t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,4200); }
+
+/* ---------- state ---------- */
+const st = {course:'btech', view:'dash', nav:false, level:'Standard', strike:'Flag and continue', runs:{}, decisions:{}, jdRead:{}};
+const roundsOf = c => COURSES[c].rounds;
+
+function newRun(c){
+  const R = roundsOf(c);
+  const ans = R.map(r => {
+    if (r.type==='mcq') return r.qs.map((q,i)=> i===2 ? (q[2]+1)%q[1].length : q[2]);
+    if (r.type==='code') return Object.fromEntries(r.qs.map(id => { const lang = CODE[id].sqlOnly ? 'sql' : 'python'; return [id,{lang, src:{...CODE[id].src}, result:null}]; }));
+    if (r.type==='speak') return r.transcript;
+    return r.sample;
+  });
+  return {step:'check', round:0, ans, events:[], start:0, roundStart:0, done:false, checks:0, consent:false, strikes:0};
+}
+const run = () => st.runs[st.course] || (st.runs[st.course] = newRun(st.course));
+
+/* ---------- routing ---------- */
+const VIEWS = [['hr','Build test from JD','file'],['test','Candidate test','laptop'],['results','Results and ranking','chart'],['report','Final reports','check']];
+function go(view, extra){ st.view = view; if (extra!==undefined) st.pick = extra; location.hash = `${st.course}-${view}${extra!==undefined && view==='report' ? '-'+extra : ''}`; st.nav=false; render(); window.scrollTo(0,0); }
+function fromHash(){
+  const m = location.hash.slice(1).match(/^([a-z]+)-(dash|hr|test|results|report)(?:-(\w+))?$/);
+  if (m && COURSES[m[1]]) { st.course=m[1]; st.view=m[2]; if (m[3]!==undefined) st.pick = m[3]; }
+  render();
+}
+
+/* ---------- top bars ---------- */
+function stats(c){
+  const L = rowsFor(c), r = st.runs[c];
+  return {invited: PEOPLE[c].length + 1, done: L.length, skill: avg(L.map(x=>x.skill)), trust: avg(L.map(x=>x.trust)), flagged: L.filter(x=>x.trust<80).length, risk: L.filter(x=>x.trust<50).length, live: !!(r && r.start && !r.done)};
+}
+function alertsAll(){
+  const out = [];
+  for (const c of Object.keys(COURSES)) {
+    const R = roundsOf(c);
+    PEOPLE[c].forEach((p,i)=>p[2].forEach(e=>{ if (EVT[e[0]].sev==='High') out.push({c, pick:String(i), name:p[0], txt:EVT[e[0]].txt(e[1]), where:R[e[2]].title}); }));
+    const r = st.runs[c]; if (r) r.events.filter(e=>EVT[e.type].sev==='High').forEach(e=>out.unshift({c, pick: r.done?'you':null, name:'You (demo candidate)', txt:EVT[e.type].txt(e.secs), where:e.where, live:true}));
+  }
+  return out;
+}
+function bars(){
+  const c = COURSES[st.course];
+  const nav = (attrs, icon, label, cur, badge) => `<button class="nav" ${attrs} aria-current="${cur}">${icon}<span class="lbl">${label}</span>${badge||''}</button>`;
+  $('#side').className = 'side' + (st.nav ? ' open' : '');
+  $('#scrim').className = 'scrim' + (st.nav ? ' open' : '');
+  $('#side').innerHTML = `
+  <div class="brand"><div class="logo"><b>A</b>Assessment<span>OS</span></div><span class="pillv">by AIVI</span></div>
+  <div class="org"><i>${ic('building')}</i><div><p>R Systems International</p><small>Lead HR workspace · made up</small></div></div>
+  <div class="navs">
+    <p class="grp">Overview</p>
+    ${nav('data-view="dash"', ic('dash'), 'Dashboard Overview', st.view==='dash', alertsAll().length?`<span class="n r">${alertsAll().length}</span>`:'')}
+    <p class="grp">Assessment flow · ${c.name}</p>
+    ${VIEWS.map(([k,t],i)=>nav(`data-view="${k}"`, `<span class="num">${i+1}</span>`, t, st.view===k)).join('')}
+    <p class="grp">Courses</p>
+    ${Object.entries(COURSES).map(([k,x])=>{ const sx = stats(k); return nav(`data-course="${k}"`, ic('cap'), x.name, k===st.course, sx.risk?`<span class="n r" title="High risk">${sx.risk}</span>`:`<span class="n">${sx.done}</span>`); }).join('')}
+  </div>
+  <div class="me"><div>${av('Demo HR')}<div><p>Demo HR</p><small>Lead HR · R Systems</small></div></div></div>`;
+  const n = alertsAll().length;
+  $('#top').innerHTML = `
+  <button class="iconbtn menu-btn" data-act="opennav" aria-label="Open menu">${ic('menu')}</button>
+  <label class="picker">${ic('cap')}<span>Course</span><select data-act="course" aria-label="Course">${Object.entries(COURSES).map(([k,x])=>`<option value="${k}" ${k===st.course?'selected':''}>${x.name} · ${esc(x.role)}</option>`).join('')}</select></label>
+  <div class="spacer">
+    <span class="dpdp">${ic('shield')}DPDP Act 2023 · Consent before recording</span>
+    <button class="iconbtn" data-view="dash" aria-label="${n} proctoring alerts">${ic('bell')}${n?'<span class="dot"></span>':''}</button>
+    <button class="btn" data-go="test">${ic('laptop')}Take the test</button>
+  </div>`;
+}
+
+/* ---------- view 0: dashboard ---------- */
+function vDash(){
+  const keys = Object.keys(COURSES), S = Object.fromEntries(keys.map(k=>[k,stats(k)]));
+  const sum = f => keys.reduce((t,k)=>t+f(S[k]),0);
+  const invited = sum(x=>x.invited), done = sum(x=>x.done), flagged = sum(x=>x.flagged), risk = sum(x=>x.risk);
+  const all = keys.flatMap(k=>rowsFor(k));
+  const skill = avg(all.map(x=>x.skill));
+  const undecided = keys.flatMap(k=>rowsFor(k).filter(x=>x.trust<80 && !st.decisions[k+'-'+x.key]).map(x=>({...x,c:k}))).sort((a,b)=>a.trust-b.trust);
+  const al = alertsAll();
+  const typeCount = {}; keys.forEach(k=>PEOPLE[k].forEach(p=>p[2].forEach(e=>typeCount[e[0]]=(typeCount[e[0]]||0)+1)));
+  Object.values(st.runs).forEach(r=>r.events.forEach(e=>typeCount[e.type]=(typeCount[e.type]||0)+1));
+  const tc = Object.entries(typeCount).sort((a,b)=>b[1]-a[1]), mx = Math.max(1,...tc.map(t=>t[1]));
+  const TL = {tab:'Tab switch',blur:'Focus lost',fs:'Fullscreen exit',paste:'Paste tried',noface:'No face',twoface:'Two faces',phone:'Phone seen',look:'Looked away',screen:'2nd screen'};
+  const next = undecided.length
+    ? {t:`${undecided.length} flagged ${undecided.length===1?'candidate needs':'candidates need'} your review`, d:`Lowest trust first: ${undecided[0].name} in ${COURSES[undecided[0].c].name}, trust ${undecided[0].trust}. A person decides, never the score alone.`, btn:`<button class="btn white" data-act="open" data-c="${undecided[0].c}" data-v="report" data-p="${undecided[0].key}">Review ${esc(undecided[0].name.split(' ')[0])} ${ic('arrow')}</button>`}
+    : {t:'Every flagged candidate has a decision', d:'Build the next test from a job description.', btn:`<button class="btn white" data-go="hr">Build a test ${ic('arrow')}</button>`};
+  const kpi = (lb, v, sub, icon, tone) => `<div class="kpi"><div><p class="lb">${lb}</p><p class="v">${v}</p><p class="s">${sub}</p></div><span class="ic round ${tone}">${ic(icon)}</span></div>`;
+  return `${ph('R Systems International · HR workspace', 'Dashboard Overview <span class="dotchip">'+keys.length+' tests live</span>', 'Every course&#39;s test, candidates and proctoring flags in one place. All data here is sample data.', `<button class="btn ghost" data-go="results">${ic('chart')}Results</button><button class="btn" data-go="hr">${ic('plus')}Build a test from a JD</button>`)}
+  <div class="hero"><div class="row" style="align-items:center;gap:14px;flex-wrap:nowrap"><span class="ic">${ic(undecided.length?'warn':'ok')}</span><div><p class="t">${next.t}</p><p class="d">${next.d}</p></div></div>${next.btn}</div>
+  <div class="kpis">
+    ${kpi('Tests live', keys.length, 'one per course', 'file', 'tb')}
+    ${kpi('Candidates invited', invited, 'window today 10:00 to 18:00', 'users', 'tv')}
+    ${kpi('Submitted', done, `${invited-done} still to start`, 'ok', 'tg')}
+    ${kpi('Average skill score', skill, 'pass mark is 60', 'target', 'tt')}
+    ${kpi('Flagged for review', flagged, `${risk} high risk`, 'warn', 'ta')}
+  </div>
+  <div class="dgrid">
+    <div class="stack2">
+      <section class="card">${chead('cap','tb','Tests by course','Click a course to build its test, see results or open a report')}
+        <div class="tbl scroll"><table class="stack"><thead><tr><th>Course</th><th>Rounds</th><th>Submitted</th><th>Avg skill</th><th>Avg trust</th><th>Flags</th><th></th></tr></thead><tbody>
+        ${keys.map(k=>{ const x=COURSES[k], y=S[k]; return `<tr><td><button class="linkbtn" data-act="open" data-c="${k}" data-v="results"><span class="ic tb" style="width:30px;height:30px">${ic('cap')}</span><span><span style="display:block">${x.name}</span><span class="mut" style="font-weight:400;font-size:12px">${esc(x.role)}</span></span></button></td><td>${x.rounds.length}${x.rounds.some(r=>r.type==='code')?' <span class="tag slate">coding</span>':''}</td><td>${y.done} of ${y.invited}${y.live?' <span class="dotchip g">live now</span>':''}</td><td><b>${y.skill}</b></td><td>${y.trust}</td><td>${y.risk?`<span class="tag t-bad">${y.risk} high risk</span>`:y.flagged?`<span class="tag t-rev">${y.flagged} review</span>`:'<span class="tag t-ok">Clean</span>'}</td><td><div class="acts"><button class="btn ghost sm" data-act="open" data-c="${k}" data-v="hr">Test</button><button class="btn ghost sm" data-act="open" data-c="${k}" data-v="results">Results</button></div></td></tr>`; }).join('')}
+        </tbody></table></div>
+      </section>
+      <section class="card">${chead('pulse','tv','How a test runs','Same four steps for every course')}
+        <ol class="how"><li><span><b>HR builds the test.</b> <span class="mut">Paste the job description; AI picks skills and proposes rounds.</span></span></li><li><span><b>Candidate takes it.</b> <span class="mut">System check, consent, practice, then timed rounds with proctoring on.</span></span></li><li><span><b>Results rank everyone.</b> <span class="mut">Skill and trust are separate scores; a low trust score goes to review.</span></span></li><li><span><b>HR decides from the report.</b> <span class="mut">Shortlist, retest or reject with a reason. Nothing is automatic.</span></span></li></ol>
+      </section>
+    </div>
+    <div class="stack2">
+      <section class="card">${chead('bell','tr','Proctoring alerts',`${al.length} high-severity events across all courses`)}
+        ${al.slice(0,7).map(a=>`<button class="alert" ${a.pick!==null?`data-act="open" data-c="${a.c}" data-v="report" data-p="${a.pick}"`:`data-act="open" data-c="${a.c}" data-v="test"`}>${av(a.name)}<span><span class="an">${esc(a.name)}</span> <span class="tag slate">${COURSES[a.c].name}</span>${a.live?' <span class="dotchip g">live</span>':''}<br><span class="ad">${esc(a.txt)} · ${esc(a.where)}</span></span></button>`).join('')}
+        ${al.length>7?`<p class="note">${al.length-7} more inside each course&#39;s results.</p>`:''}
+      </section>
+      <section class="card">${chead('shield','ta','What got flagged','All courses, sample data')}
+        ${tc.map(([t,n])=>`<div class="hbar"><span>${TL[t]}</span><div class="bar"><i class="${EVT[t].sev==='High'?'x':EVT[t].sev==='Medium'?'r':''}" style="width:${Math.round(n/mx*100)}%"></i></div><b>${n}</b></div>`).join('')}
+        <p class="note">Red is high severity, amber medium, blue low.</p>
+      </section>
+    </div>
+  </div>`;
+}
+
+/* ---------- view 1: HR ---------- */
+function vHR(){
+  const c = COURSES[st.course], R = c.rounds, read = st.jdRead[st.course], r = st.runs[st.course];
+  const tot = R.reduce((t,x)=>t+x.mins,0);
+  return `
+  ${ph('Step 1 · Build test from JD · '+c.name, esc(c.role), 'HR pastes the job description, checks the rounds AI proposes, sets proctoring and invites candidates. Filled with sample data.', `<button class="btn ghost" data-go="results">${ic('chart')}See results</button><button class="btn" data-go="test">${ic('laptop')}Take the test as a candidate</button>`)}
+  <div class="grid">
+    <section class="card">
+      ${chead('file','tb','Job description','Paste or upload; AI reads it')}
+      <div class="box small">${esc(c.jd)}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" data-act="readjd">${read?'JD read again':'Read JD'}</button></div>
+      ${read ? `<p class="small" style="margin:10px 0 4px"><b>Found:</b> role ${esc(c.role)} · degree ${esc(c.degree)}</p>
+      <div class="row">${c.skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>` : `<p class="note">Press Read JD to see what the AI pulls out.</p>`}
+    </section>
+    <section class="card">
+      ${chead('pulse','tv','Proposed test for '+c.name,'Rounds picked from the JD; HR can edit')}<div class="tbl scroll">
+      <table class="stack"><thead><tr><th>Round</th><th>Type</th><th>Questions</th><th>Minutes</th><th>Pass</th></tr></thead><tbody>
+      ${R.map(x=>`<tr><td><b>${x.title}</b></td><td>${{mcq:'Multiple choice',case:'Written, AI + person scored',speak:'Speaking, AI scored',code:'Coding + SQL'}[x.type]}</td><td>${x.type==='mcq'?x.full:x.type==='code'?x.full:1}</td><td>${x.mins}</td><td>60%</td></tr>`).join('')}
+      <tr><td><b>Total</b></td><td></td><td></td><td><b>${tot}</b></td><td></td></tr></tbody></table></div>
+      <p class="note">${c.name==='BBA'?'No coding round for BBA, as decided. ':''}The demo test shows 3 sample questions per round so you can check it quickly.</p>
+    </section>
+    <section class="card">
+      ${chead('shield','ta','Proctoring and invites','Pick a level and the strike rule')}
+      ${['Light','Standard','Strict'].map(l=>`<label class="rad"><input type="radio" name="lvl" value="${l}" ${st.level===l?'checked':''} data-act="level"><span><b>${l}</b> <span class="mut small">${{Light:'tab and app switches, paste block',Standard:'+ webcam face, eyes and phone checks, snapshots',Strict:'+ ID photo, short clips, strike limit 3'}[l]}</span></span></label>`).join('')}
+      <label class="small" for="strike"><b>When the strike limit is hit</b></label><br>
+      <select id="strike" data-act="strike">${['Flag and continue','Pause 30 s','Auto-submit'].map(s=>`<option ${st.strike===s?'selected':''}>${s}</option>`).join('')}</select>
+      <p class="small" style="margin:14px 0 6px"><b>Invited:</b> ${PEOPLE[st.course].length + 1} candidates · window today 10:00 to 18:00</p>
+      <div class="tbl"><table><tbody>${PEOPLE[st.course].map(p=>`<tr><td><span class="row" style="align-items:center;gap:10px">${av(p[0])}${esc(p[0])}</span></td><td><span class="tag t-ok">Submitted</span></td></tr>`).join('')}<tr><td><span class="row" style="align-items:center;gap:10px">${av('You')}<b>You (demo candidate)</b></span></td><td>${r&&r.done?'<span class="tag t-ok">Submitted</span>':r&&r.start?'<span class="tag">In progress</span>':'<span class="tag slate">Not started</span>'}</td></tr></tbody></table></div>
+    </section>
+    <section class="card">
+      ${chead('bell','tr','Live monitor','High events reach HR within 30 s')}
+      ${monitor()}
+    </section>
+  </div>
+  `;
+}
+function monitor(){
+  const r = st.runs[st.course];
+  if (!r || !r.start) return `<p class="mut small">Nothing live yet. Start the candidate test and come back here: every High event shows as an alert within 30 s.</p>`;
+  const hi = r.events.filter(e=>EVT[e.type].sev==='High');
+  return `<p class="small"><b>You (demo candidate)</b> · ${r.done?'submitted':'round '+(r.round+1)+' of '+roundsOf(st.course).length} · trust ${trustOf(r.events)}</p>
+  ${hi.length ? hi.slice(-3).reverse().map(e=>`<div class="ev"><span class="sev High">Alert</span><span>${esc(EVT[e.type].txt(e.secs))} during ${esc(e.where)}</span></div>`).join('') : '<p class="mut small">No alerts so far.</p>'}`;
+}
+
+/* ---------- view 2: candidate test ---------- */
+function stepsBar(r, R){
+  const names = ['System check','Consent','Practice', ...R.map(x=>x.title),'Submitted'];
+  const idx = r.done ? names.length-1 : r.step==='check'?0 : r.step==='consent'?1 : r.step==='practice'?2 : 3 + r.round;
+  return `<div class="steps">${names.map((n,i)=>`<span class="${i===idx?'on':i<idx?'done':''}">${n}</span>`).join('')}</div>`;
+}
+function vTest(){
+  const r = run(), R = roundsOf(st.course), c = COURSES[st.course];
+  let body = '';
+  if (r.done) body = `<h2>Test submitted</h2><p>Thanks. Your answers are saved. HR will see your report after the window closes.</p><div class="row"><button class="btn" data-go="report" data-pick="you">Open my final report</button><button class="btn ghost" data-act="restart">Take it again</button></div>`;
+  else if (r.step==='check') body = checkView(r);
+  else if (r.step==='consent') body = `<h2>Before you start</h2>
+    <div class="box"><p style="margin-top:0">This test is proctored at the <b>${st.level}</b> level. We record:</p>
+    <ul><li>when you leave the test tab or app, and for how long</li><li>fullscreen exits and paste attempts</li>${st.level!=='Light'?'<li>webcam checks for your face, eyes, a second person or a phone, with snapshots</li>':''}${st.level==='Strict'?'<li>a photo of your ID and short clips when something is flagged</li>':''}</ul>
+    <p>HR at R Systems International sees this. Snapshots are deleted after 90 days. No flag rejects you by itself: a person reviews it.</p></div>
+    <label class="rad"><input type="checkbox" id="agree" ${r.consent?'checked':''} data-act="agree"><span>I agree to this recording for this test.</span></label>
+    <div class="row"><button class="btn" data-act="tostart" ${r.consent?'':'disabled'}>Take face photo and continue</button></div>`;
+  else if (r.step==='practice') body = `<h2>Practice question</h2><p class="mut">Not scored. It shows how answers and the timer work.</p>
+    <div class="q"><b>What is 15% of 200?</b>${['20','30','35','15'].map((o,i)=>`<label class="opt"><input type="radio" name="pr" ${i===1?'checked':''}><span>${o}</span></label>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" data-act="begin">Start round 1: ${esc(R[0].title)}</button></div>
+    <p class="note">The page will ask for fullscreen. Try switching tabs during the test: it is recorded with the time you were away.</p>`;
+  else body = roundView(r, R[r.round], r.round, R);
+  return `${ph('Step 2 · Candidate test · '+c.name, esc(c.role), 'This is what the candidate sees. Proctoring runs on the right.', '')}${stepsBar(r,R)}
+  <div class="layout"><section>${body}</section>${procPanel(r)}</div>`;
+}
+function checkView(r){
+  const items = [['Browser','Chrome 120, supported'],['Internet','24 Mbps, good'],['Screens','1 screen found'],['Camera',st.level==='Light'?'Not needed at Light level':'Allowed (simulated: this viewer blocks the camera)']];
+  return `<h2>System check</h2><p class="mut">Candidates can run this any time before the test.</p>
+  <table><tbody>${items.map((x,i)=>`<tr><td><b>${x[0]}</b></td><td>${i<r.checks?`<span class="t-ok">✓ ${x[1]}</span>`:'<span class="mut">waiting</span>'}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:14px">${r.checks<items.length?'<button class="btn" data-act="runcheck">Run system check</button>':'<button class="btn" data-act="toconsent">Continue</button>'}</div>`;
+}
+function roundView(r, x, ri, R){
+  const left = x.mins*60000 - (Date.now() - r.roundStart);
+  const last = ri === R.length-1;
+  let inner = '';
+  if (x.type==='mcq') inner = x.qs.map((q,qi)=>`<div class="q"><b>${qi+1}. ${esc(q[0])}</b>${q[1].map((o,oi)=>`<label class="opt"><input type="radio" name="q${qi}" value="${oi}" ${r.ans[ri][qi]===oi?'checked':''} data-act="mcq" data-q="${qi}"><span>${esc(o)}</span></label>`).join('')}</div>`).join('');
+  else if (x.type==='case') inner = `<div class="box"><b>${esc(x.prompt)}</b></div><label class="small mut" for="ans">Your answer (pre-filled sample, edit freely; paste is blocked)</label><textarea id="ans" rows="9" data-act="text">${esc(r.ans[ri])}</textarea><p class="note">${r.ans[ri].length} characters · saved</p>`;
+  else if (x.type==='speak') inner = `<div class="box"><b>${esc(x.prompt)}</b></div><p class="small"><b>Recording:</b> this viewer blocks the microphone, so a sample transcript stands in for the 2-minute recording. In the product, speech becomes text with Whisper and AI scores fluency, grammar and clarity.</p><label class="small mut" for="ans">Transcript</label><textarea id="ans" rows="6" data-act="text">${esc(r.ans[ri])}</textarea>`;
+  else inner = x.qs.map(id => codeQ(r, ri, id)).join('');
+  return `<div class="row" style="justify-content:space-between;align-items:baseline"><h2>${esc(x.title)}</h2><span class="timer" id="timer" aria-label="Time left">${clock(left)}</span></div>
+  ${inner}
+  <div class="row" style="margin-top:18px"><button class="btn" data-act="next">${last?'Submit test':'Save and go to '+esc(R[ri+1].title)}</button>
+  ${ri===0?'<button class="btn ghost" data-act="quick">Quick check: submit with sample answers</button>':''}</div>`;
+}
+function codeQ(r, ri, id){
+  const q = CODE[id], a = r.ans[ri][id];
+  const langs = q.sqlOnly ? ['sql'] : ['python','javascript','typescript','java','cpp','c'];
+  const res = a.result;
+  return `<div class="q"><h3>${esc(q.title)}</h3><p style="margin-top:0">${esc(q.text)}</p>
+  ${q.table?`<div class="scroll"><table class="tests"><thead><tr><th>id</th><th>name</th><th>dept</th><th>salary</th></tr></thead><tbody>${q.table.map(t=>`<tr>${t.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+  <div class="row" style="align-items:center;margin:8px 0"><label class="small" for="lang-${id}"><b>Language</b></label>
+  <select id="lang-${id}" data-act="lang" data-id="${id}">${langs.map(l=>`<option value="${l}" ${a.lang===l?'selected':''}>${LANGS[l]}</option>`).join('')}</select>
+  <button class="btn" data-act="runcode" data-id="${id}">Run tests</button></div>
+  <textarea class="code" id="code-${id}" spellcheck="false" data-act="code" data-id="${id}" aria-label="Code editor">${esc(a.src[a.lang] ?? '')}</textarea>
+  ${res ? testTable(q, res) : '<p class="note">Sample solution pre-filled. Switch language to see it in another one, then press Run tests.</p>'}</div>`;
+}
+function testTable(q, res){
+  if (res.err) return `<p class="red small"><b>${esc(res.err)}</b></p>`;
+  const pass = res.rows.filter(x=>x.ok).length;
+  return `<p class="small" style="margin:8px 0 4px"><b class="${pass===res.rows.length?'t-ok':'t-bad'}">${pass} of ${res.rows.length} tests passed</b> · ${res.live?'ran live in your browser':'<span class="mut">simulated: in the product this runs on Judge0; in this demo only JavaScript runs live</span>'}</p>
+  <div class="scroll"><table class="tests"><thead><tr><th>Input</th><th>Expected</th><th>Got</th><th></th></tr></thead><tbody>
+  ${res.rows.map(x=>`<tr><td>${x.hidden?'hidden test':esc(JSON.stringify(x.in))}</td><td>${x.hidden?'hidden':esc(JSON.stringify(x.exp))}</td><td>${x.hidden?'':esc(typeof x.got==='string'&&x.got.startsWith('Error')?x.got:JSON.stringify(x.got))}</td><td class="${x.ok?'t-ok':'t-bad'}">${x.ok?'✓':'✗'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function procPanel(r){
+  const t = trustOf(r.events), [lb,cl] = label(t);
+  return `<aside class="proc" aria-label="Proctoring">
+  ${chead('shield','ta','Proctoring · '+st.level,'Trust score updates live')}
+  <div class="row" style="align-items:baseline;gap:10px"><span class="big">${t}</span><span class="tag ${cl}">${lb}</span></div>
+  <p class="small mut" style="margin:4px 0 10px">Trust score · strikes ${r.strikes} of 3 · rule: ${esc(st.strike)}</p>
+  <p class="small" style="margin:0 0 6px"><b>Tracked live in this page:</b> tab switches with time away, focus loss, fullscreen exit, paste attempts.</p>
+  <p class="small" style="margin:0 0 6px"><b>Webcam events:</b> this viewer blocks the camera, so press one to see what happens.</p>
+  <div class="row">${['noface','twoface','phone','look','screen'].map(k=>`<button class="btn ghost sm" data-act="sim" data-type="${k}" ${!r.start||r.done?'disabled':''}>${{noface:'No face',twoface:'Two faces',phone:'Phone',look:'Look away',screen:'2nd screen'}[k]}</button>`).join('')}</div>
+  <h3 style="margin-top:16px">Event log</h3>
+  ${r.events.length ? r.events.slice().reverse().map(e=>`<div class="ev"><span class="sev ${EVT[e.type].sev}">${EVT[e.type].sev}</span><span>${esc(EVT[e.type].txt(e.secs))}<br><span class="mut">${esc(e.where)} · ${e.at}</span></span></div>`).join('') : '<p class="mut small">No events yet.</p>'}
+  </aside>`;
+}
+
+/* ---------- scoring ---------- */
+function scoreRun(c, r){
+  return roundsOf(c).map((x,ri)=>{
+    if (x.type==='mcq'){ const ok = x.qs.filter((q,i)=>r.ans[ri][i]===q[2]).length; return {pct:Math.round(ok/x.qs.length*100), detail:`${ok} of ${x.qs.length} correct`}; }
+    if (x.type==='case'||x.type==='speak'){
+      const len = r.ans[ri].trim().length, base = Math.round(x.rubric.reduce((t,v)=>t+v[1],0)/(x.rubric.length*10)*100);
+      const pct = len < 60 ? 25 : len < 200 ? Math.round(base*0.7) : base;
+      return {pct, detail: len<60 ? 'Answer too short to score well' : 'AI draft score, a person confirms', rubric: x.rubric.map(v=>[v[0], len<60?2:len<200?Math.round(v[1]*0.7):v[1]])};
+    }
+    const per = x.qs.map(id=>{ const a = r.ans[ri][id]; const res = a.result || grade(id, a.lang, a.src[a.lang]||'', true); const ok = res.rows ? res.rows.filter(z=>z.ok).length : 0; return {id, lang:a.lang, ok, n: res.rows ? res.rows.length : CODE[id].tests ? CODE[id].tests.length : 3, live:res.live}; });
+    const pct = Math.round(per.reduce((t,p)=>t+p.ok/p.n,0)/per.length*100);
+    return {pct, detail: per.map(p=>`${CODE[p.id].title}: ${p.ok}/${p.n} in ${LANGS[p.lang]}`).join(' · '), code:per};
+  });
+}
+function sampleRun(c, p){
+  return roundsOf(c).map((x,ri)=>({pct:p[1][ri], detail: x.type==='mcq' ? `${Math.round(p[1][ri]/100*x.full)} of ${x.full} correct` : x.type==='code' ? 'Two sum 4/4 in Java · Longest substring '+(p[1][ri]>70?'5/5':'3/5')+' in Python · SQL '+(p[1][ri]>50?'passed':'failed') : 'AI draft score, a person confirms'}));
+}
+
+/* ---------- simulated + live code runs ---------- */
+function grade(id, lang, src, quiet){
+  const q = CODE[id];
+  if (q.sqlOnly){
+    const ok = /select/i.test(src) && /avg\s*\(/i.test(src) && /order\s+by/i.test(src);
+    return {live:false, rows:[{in:'sample table',exp:q.expect,got: ok?q.expect:'Error: query does not return the expected rows',ok},{in:'',exp:'',got:'',ok,hidden:true},{in:'',exp:'',got:'',ok,hidden:true}]};
+  }
+  const ok = src.includes(q.fn[lang]) && /return/.test(src);
+  return {live:false, rows:q.tests.map(t=>({in:t.in, exp:t.out, got: ok ? t.out : 'Error: compile failed (simulated)', ok, hidden:t.hidden}))};
+}
+function runJS(id, src){
+  const q = CODE[id];
+  return new Promise(res=>{
+    let w;
+    try {
+      const body = `onmessage=e=>{const d=e.data;const out=[];let f;try{f=new Function(d.code+';return '+d.fn+';')()}catch(err){postMessage({err:'Error: '+err.message});return}for(const t of d.tests){let got;try{got=f(...JSON.parse(JSON.stringify(t.in)))}catch(err){got='Error: '+err.message}out.push({in:t.in,exp:t.out,got,ok:JSON.stringify(got)===JSON.stringify(t.out),hidden:t.hidden})}postMessage({rows:out})}`;
+      w = new Worker(URL.createObjectURL(new Blob([body],{type:'text/javascript'})));
+    } catch(err){ res({...grade(id,'javascript',src), note:'live run not allowed here'}); return; }
+    const timer = setTimeout(()=>{ w.terminate(); res({err:'Time limit exceeded (2 s). Check for an endless loop.', live:true}); }, 2000);
+    w.onmessage = e => { clearTimeout(timer); w.terminate(); const d=e.data; if (d.err && /eval|unsafe|Content Security/i.test(d.err)) res(grade(id,'javascript',src)); else res(d.err?{err:d.err,live:true}:{rows:d.rows, live:true}); };
+    w.onerror = () => { clearTimeout(timer); w.terminate(); res(grade(id,'javascript',src)); };
+    w.postMessage({code:src, fn:q.fn.javascript, tests:q.tests});
+  });
+}
+
+/* ---------- view 3: results ---------- */
+function rowsFor(c){
+  const list = PEOPLE[c].map((p,i)=>{ const evs = p[2].map(e=>({type:e[0],secs:e[1]})); const sc = sampleRun(c,p); return {key:String(i), name:p[0], skill:avg(sc.map(s=>s.pct)), trust:trustOf(evs)}; });
+  const r = st.runs[c]; if (r && r.done) { const sc = scoreRun(c,r); list.push({key:'you', name:'You (demo candidate)', skill:avg(sc.map(s=>s.pct)), trust:trustOf(r.events)}); }
+  return list.sort((a,b)=>b.skill-a.skill);
+}
+function vResults(){
+  const c = COURSES[st.course], L = rowsFor(st.course);
+  return `${ph('Step 3 · Results and ranking · '+c.name, `${L.length} candidates ranked by skill`, 'Skill score and trust score are separate. A low trust score sends a candidate to review, never to automatic rejection.', `<button class="btn" data-go="report" data-pick="${L[0].key}">${ic('check')}Open top report</button>`)}
+  <div class="tbl scroll"><table class="stack"><thead><tr><th>#</th><th>Candidate</th><th>Skill</th><th>Trust</th><th>Label</th><th>HR decision</th></tr></thead><tbody>
+  ${L.map((p,i)=>{ const [lb,cl]=label(p.trust); const d = st.decisions[st.course+'-'+p.key]; return `<tr><td>${i+1}</td><td><button class="linkbtn" data-go="report" data-pick="${p.key}">${av(p.name)}${esc(p.name)}</button></td><td><b>${p.skill}</b></td><td>${p.trust}</td><td><span class="tag ${cl}">${lb}</span></td><td>${d?`<span class="tag ${d.choice==='Shortlist'?'t-ok':d.choice==='Reject'?'t-bad':'t-rev'}">${esc(d.choice)}</span>`:'<span class="tag slate">Pending</span>'}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  ${st.runs[st.course]&&st.runs[st.course].done?'':`<p class="note">Take the test as the candidate to add your own row.</p>`}`;
+}
+
+/* ---------- view 4: report ---------- */
+function vReport(){
+  const c = COURSES[st.course], R = c.rounds;
+  let pick = st.pick ?? '0';
+  const r = st.runs[st.course];
+  if (pick==='you' && !(r && r.done)) pick = '0';
+  let name, sc, evs;
+  if (pick==='you'){ name='You (demo candidate)'; sc=scoreRun(st.course,r); evs=r.events; }
+  else { const p = PEOPLE[st.course][+pick] || PEOPLE[st.course][0]; name=p[0]; sc=sampleRun(st.course,p); evs=p[2].map(e=>({type:e[0],secs:e[1],where:R[e[2]].title,at:['10:14','10:31','10:52','11:06'][e[2]%4]})); }
+  const skill = avg(sc.map(s=>s.pct)), trust = trustOf(evs), [lb,cl] = label(trust);
+  const strong = R.map((x,i)=>[x.title,sc[i].pct]).sort((a,b)=>b[1]-a[1]);
+  const key = st.course+'-'+pick, d = st.decisions[key];
+  const others = [...PEOPLE[st.course].map((p,i)=>[String(i),p[0]]), ...(r&&r.done?[['you','You (demo candidate)']]:[])];
+  const hi = evs.filter(e=>EVT[e.type].sev==='High').length;
+  const sugg = trust < 50 ? 'Review the evidence before any decision' : skill >= 75 ? 'Strong fit: consider shortlisting' : skill >= 60 ? 'Borderline: compare with others' : 'Below the 60% pass mark';
+  return `${ph('Step 4 · Final report · '+c.name+' · '+esc(c.role), `<span class="row" style="align-items:center;gap:12px">${av(name)}${esc(name)}</span>`, 'Sample report for R Systems International. A suggestion is shown; HR makes the decision.', `<label class="picker" style="color:var(--mut)"><span>Candidate</span><select data-act="pick" aria-label="Candidate">${others.map(o=>`<option value="${o[0]}" ${o[0]===pick?'selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`)}
+  <div class="kpis">
+   <div class="kpi"><div><p class="lb">Skill score</p><p class="v">${skill}</p><p class="s ${skill>=60?'t-ok':'t-bad'}">${skill>=60?'Above':'Below'} the 60% pass mark</p></div><span class="ic round tb">${ic('target')}</span></div>
+   <div class="kpi"><div><p class="lb">Trust score</p><p class="v">${trust}</p><p class="s"><span class="tag ${cl}">${lb}</span></p></div><span class="ic round ${trust>=80?'tg':trust>=50?'ta':'tr'}">${ic('shield')}</span></div>
+   <div class="kpi"><div><p class="lb">Proctoring events</p><p class="v">${evs.length}</p><p class="s">${hi} high</p></div><span class="ic round tv">${ic('pulse')}</span></div>
+   <div class="kpi"><div><p class="lb">Suggestion, not a decision</p><p style="margin:6px 0 0;font-weight:600;color:var(--ink)">${sugg}</p></div><span class="ic round tt">${ic('ok')}</span></div>
+  </div>
+  <div class="grid">
+   <section class="card">${chead('chart','tb','Score by round','Pass mark 60% per round')}
+    ${R.map((x,i)=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(x.title)}</b><span>${sc[i].pct}%</span></div><div class="bar" role="img" aria-label="${sc[i].pct} percent"><i class="${sc[i].pct<60?'r':''}" style="width:${sc[i].pct}%"></i></div><p class="note" style="margin-top:4px">${esc(sc[i].detail)}</p>
+     ${sc[i].rubric?`<p class="small" style="margin:2px 0">${sc[i].rubric.map(v=>`${esc(v[0])} ${v[1]}/10`).join(' · ')}</p>`:''}</div>`).join('')}
+    <p class="small"><b>Strongest:</b> ${esc(strong[0][0])} · <b>Needs work:</b> ${esc(strong[strong.length-1][0])}</p>
+    ${R.some(x=>x.type==='code')?`<p class="small"><b>Code copying check:</b> ${pick==='2'?'<span class="t-bad">71% match with another candidate on Two sum</span>':'12% highest match, normal'}</p>`:''}
+   </section>
+   <section class="card">${chead('shield','ta','Integrity timeline','Every proctoring event, in order')}
+    ${evs.length? evs.map(e=>`<div class="ev"><span class="sev ${EVT[e.type].sev}">${EVT[e.type].sev}</span><span>${esc(EVT[e.type].txt(e.secs))}<br><span class="mut">${esc(e.where||'')} · ${esc(e.at||'')}${st.level!=='Light'&&['noface','twoface','phone','look'].includes(e.type)?' · snapshot saved':''}</span></span></div>`).join('') : '<p class="t-ok"><b>No events.</b> The candidate stayed in the test the whole time.</p>'}
+    <p class="note">Score starts at 100: High −12, Medium −5, Low −2, plus −1 for every 30 s away (up to −10).</p>
+   </section>
+   <section class="card">${chead('users','tv','HR decision','Saved with your name and reason')}
+    ${d?`<p><b>${esc(d.choice)}</b>${d.reason?' · '+esc(d.reason):''}</p><button class="btn ghost" data-act="undo">Change decision</button>`:`
+    <label class="small" for="reason">Reason (saved with the decision)</label>
+    <textarea id="reason" rows="3" placeholder="For example: strong coding, flags explained by a power cut"></textarea>
+    <div class="row" style="margin-top:8px">${['Shortlist','Retest','Reject'].map(x=>`<button class="btn ${x==='Shortlist'?'ok':x==='Reject'?'danger':'ghost'}" data-act="decide" data-choice="${x}">${x}</button>`).join('')}</div>
+    <p class="note">Nothing is decided automatically. Reject needs a reason.</p>`}
+   </section>
+  </div>
+  <div class="row" style="margin-top:20px"><button class="btn ghost" data-go="results">${ic('chart')}Back to all ${c.name} results</button></div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  bars();
+  $('#app').innerHTML = st.view==='dash' ? vDash() : st.view==='hr' ? vHR() : st.view==='test' ? vTest() : st.view==='results' ? vResults() : vReport();
+}
+
+/* ---------- events ---------- */
+function where(){ const r = st.runs[st.course]; if (!r||!r.start||r.done) return null; return r.step==='round' ? roundsOf(st.course)[r.round].title : 'Before the test'; }
+function now(){ const d=new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`; }
+function addEvent(type, secs){
+  const r = st.runs[st.course], w = where(); if (!w) return;
+  r.events.push({type, secs, where:w, at:now()});
+  if (EVT[type].sev==='High'){
+    r.strikes++;
+    let msg = `HR alerted: ${EVT[type].txt(secs)}`;
+    if (st.level==='Strict' && r.strikes>=3){
+      if (st.strike==='Auto-submit'){ r.done=true; msg='Strike limit hit: test auto-submitted (HR rule)'; }
+      else if (st.strike==='Pause 30 s') msg='Strike limit hit: test paused 30 s (HR rule). Demo continues.';
+      else msg='Strike limit hit: flagged for HR review, test continues';
+    }
+    toast(msg);
+  }
+  if (st.view==='test') { const ta = document.activeElement; if (!ta || !/TEXTAREA|SELECT/.test(ta.tagName)) render(); else { const p = document.querySelector('aside.proc'); if (p) p.outerHTML = procPanel(r); } }
+}
+function syncText(){ /* keep typed text before re-render */
+  const r = st.runs[st.course]; if (!r || r.step!=='round') return;
+  const x = roundsOf(st.course)[r.round];
+  if (x.type==='case'||x.type==='speak'){ const t=$('#ans'); if (t) r.ans[r.round]=t.value; }
+  if (x.type==='code') x.qs.forEach(id=>{ const t=$('#code-'+id); if (t){ const a=r.ans[r.round][id]; a.src[a.lang]=t.value; } });
+}
+function startRound(r){ r.step='round'; r.roundStart=Date.now(); }
+
+document.addEventListener('click', async e => {
+  if (e.target.id==='scrim'){ st.nav=false; bars(); return; }
+  const b = e.target.closest('button,input[type=radio],input[type=checkbox]'); if (!b) return;
+  if (b.dataset.act==='opennav'){ st.nav=true; bars(); return; }
+  if (b.dataset.act==='open'){ syncText(); st.course=b.dataset.c; const v=b.dataset.v; if (v==='report') st.pick=b.dataset.p||'0'; go(v, v==='report'?(b.dataset.p||'0'):undefined); return; }
+  if (b.dataset.course){ syncText(); st.course=b.dataset.course; st.pick='0'; const v = st.view==='dash' ? 'results' : st.view; go(v, v==='report'?'0':undefined); return; }
+  if (b.dataset.view){ syncText(); go(b.dataset.view, b.dataset.view==='report' ? (st.pick ?? '0') : undefined); return; }
+  if (b.dataset.go){ syncText(); go(b.dataset.go, b.dataset.pick); return; }
+  const r = st.runs[st.course], act = b.dataset.act;
+  if (act==='readjd'){ st.jdRead[st.course]=true; render(); }
+  else if (act==='level'){ st.level=b.value; }
+  else if (act==='runcheck'){ const rr=run(); const tick=()=>{ rr.checks++; render(); if (rr.checks<4) setTimeout(tick,350); }; tick(); }
+  else if (act==='toconsent'){ run().step='consent'; render(); }
+  else if (act==='agree'){ run().consent=b.checked; render(); }
+  else if (act==='tostart'){ const rr=run(); rr.step='practice'; rr.start=Date.now(); toast('Face photo saved (simulated). Proctoring is on.'); render(); }
+  else if (act==='begin'){ const rr=run(); try{ await document.documentElement.requestFullscreen(); }catch(err){ /* viewer may refuse */ } startRound(rr); render(); }
+  else if (act==='mcq'){ r.ans[r.round][+b.dataset.q]=+b.value; }
+  else if (act==='next'){ syncText(); const R=roundsOf(st.course); if (r.round < R.length-1){ r.round++; startRound(r); } else { r.done=true; if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); toast('Test submitted. HR sees the report after the window closes.'); } render(); window.scrollTo(0,0); }
+  else if (act==='quick'){ syncText(); r.done=true; if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); go('report','you'); }
+  else if (act==='restart'){ st.runs[st.course]=newRun(st.course); render(); }
+  else if (act==='sim'){ addEvent(b.dataset.type, 0); }
+  else if (act==='runcode'){
+    syncText(); const id=b.dataset.id, a=r.ans[r.round][id]; b.disabled=true; b.textContent='Running…';
+    a.result = a.lang==='javascript' ? await runJS(id, a.src.javascript||'') : grade(id, a.lang, a.src[a.lang]||'');
+    render();
+  }
+  else if (act==='decide'){
+    const reason = ($('#reason')||{}).value||''; const ch=b.dataset.choice;
+    if (ch==='Reject' && !reason.trim()){ toast('Add a reason before rejecting.'); $('#reason').focus(); return; }
+    st.decisions[st.course+'-'+(st.pick??'0')]={choice:ch, reason:reason.trim()}; render();
+  }
+  else if (act==='undo'){ delete st.decisions[st.course+'-'+(st.pick??'0')]; render(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, act = t.dataset.act, r = st.runs[st.course];
+  if (act==='strike') st.strike=t.value;
+  else if (act==='lang'){ syncText(); const a=r.ans[r.round][t.dataset.id]; a.lang=t.value; if (a.src[a.lang]===undefined) a.src[a.lang]=CODE[t.dataset.id].src[a.lang]||''; a.result=null; render(); }
+  else if (act==='pick'){ go('report', t.value); }
+  else if (act==='course'){ syncText(); st.course=t.value; st.pick='0'; go(st.view, st.view==='report'?'0':undefined); }
+});
+document.addEventListener('input', e => {
+  const t=e.target, r=st.runs[st.course]; if (!r || r.step!=='round') return;
+  if (t.dataset.act==='text'){ r.ans[r.round]=t.value; const n=t.nextElementSibling; if (n&&n.classList.contains('note')) n.textContent=`${t.value.length} characters · saved`; }
+  if (t.dataset.act==='code'){ const a=r.ans[r.round][t.dataset.id]; a.src[a.lang]=t.value; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Tab' && e.target.classList && e.target.classList.contains('code') && !e.shiftKey){ e.preventDefault(); const t=e.target, s=t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input',{bubbles:true})); }
+});
+document.addEventListener('paste', e => { if (where() && e.target.closest && e.target.closest('textarea')){ e.preventDefault(); addEvent('paste',0); toast('Paste is blocked during the test.'); } });
+let hiddenAt=0, blurAt=0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt){ const s=Math.max(1,Math.round((Date.now()-hiddenAt)/1000)); hiddenAt=0; addEvent('tab', s); }
+});
+window.addEventListener('blur', () => { blurAt = Date.now(); });
+window.addEventListener('focus', () => { if (blurAt && !hiddenAt && Date.now()-blurAt > 3000 && !document.hidden) addEvent('blur',0); blurAt=0; });
+document.addEventListener('fullscreenchange', () => { const r=st.runs[st.course]; if (!document.fullscreenElement && r && r.step==='round' && !r.done) addEvent('fs',0); });
+setInterval(() => {
+  const r = st.runs[st.course], t = document.getElementById('timer'); if (!r || r.step!=='round' || r.done || !t || st.view!=='test') return;
+  const x = roundsOf(st.course)[r.round], left = x.mins*60000 - (Date.now()-r.roundStart);
+  t.textContent = clock(left);
+  if (left <= 0){ syncText(); toast(`Time up for ${x.title}. Answers saved.`); if (r.round < roundsOf(st.course).length-1){ r.round++; startRound(r); } else r.done=true; render(); }
+}, 1000);
+window.addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
