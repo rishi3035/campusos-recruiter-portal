@@ -25,7 +25,7 @@ export function Dossier({ id, onClose }: { id: string | null; onClose: () => voi
   if (!c) return null
   const role = E.roleOf(s, c), col = E.collegeOf(s, c.collegeId)
   const open = E.piiVisible(c)
-  const blind = s.settings.blindMode
+  const blind = true // 3.0: names stay hidden until shortlist, same as the college table (Zero-PII pre-shortlist)
   const name = displayName(c, blind)
   const actions = E.allowedActions(c)
   const avg = E.panelAvg(c)
